@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-//   messaging to publish MVT-ED telegram
+// flights adapter/out publishes MVT-ED telegram on this event
 public record ETDChanged(
         LocalDateTime eventPit,
         UUID eventUUID,

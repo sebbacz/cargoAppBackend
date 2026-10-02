@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-// messaging to publish MVT-EA telegram
+// flights adapter/out publishes MVT-EA telegram on this event
 public record ETAChanged(
         LocalDateTime eventPit,
         UUID eventUUID,

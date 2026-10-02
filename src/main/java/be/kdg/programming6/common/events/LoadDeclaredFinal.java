@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-// consumed by: flights (marks loadFinalised), messaging (triggers CPM)
+// consumed by: flights (marks loadFinalised), cargo adapter/out (publishes CPM)
 public record LoadDeclaredFinal(
         LocalDateTime eventPit,
         UUID eventUUID,
