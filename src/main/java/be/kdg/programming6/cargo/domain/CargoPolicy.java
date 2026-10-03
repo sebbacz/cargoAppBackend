@@ -3,7 +3,7 @@ package be.kdg.programming6.cargo.domain;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-// cargo own view of policy settings; prevents cargo from importing the policy module
+
 public record CargoPolicy(
         BigDecimal maxLateralWeightDifferencePercent,
         CheckKind offloadingCheckKind
@@ -13,6 +13,8 @@ public record CargoPolicy(
     }
 
     public boolean isLateralImbalanceAcceptable(BigDecimal leftKg, BigDecimal rightKg) {
+        // both sides empty = balanced (no cargo yet)
+        // one side empty with the other loaded = always fails
         if (leftKg.compareTo(BigDecimal.ZERO) == 0 && rightKg.compareTo(BigDecimal.ZERO) == 0) return true;
         BigDecimal heavier = leftKg.max(rightKg);
         BigDecimal lighter = leftKg.min(rightKg);

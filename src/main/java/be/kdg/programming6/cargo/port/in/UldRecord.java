@@ -8,6 +8,7 @@ import be.kdg.programming6.common.FlightId;
 import java.time.LocalDate;
 import java.util.Objects;
 
+
 public record UldRecord(
         String flightNumber,
         LocalDate scheduledDepartureDate,

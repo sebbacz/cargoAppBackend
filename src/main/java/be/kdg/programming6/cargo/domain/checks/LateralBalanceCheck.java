@@ -7,12 +7,15 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
+//  checks that left/right side weight difference
 public class LateralBalanceCheck implements LoadCheck {
 
     private static final String NAME = "Lateral balance";
 
     @Override
     public CheckResult check(FlightLoad load, FloorPlan floorPlan, AirportCode flightDestination, CargoPolicy policy) {
+        // only LEFT/RIGHT side bookings contribute
+        // SINGLE (nose/tail) positions are excluded
         List<UldBooking> placed = load.placedBookings();
 
         BigDecimal leftKg = placed.stream()

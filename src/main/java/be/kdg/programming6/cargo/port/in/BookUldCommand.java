@@ -7,6 +7,7 @@ import be.kdg.programming6.common.FlightId;
 
 import java.util.Objects;
 
+
 public record BookUldCommand(
         FlightId flightId,
         UldCode uldCode,

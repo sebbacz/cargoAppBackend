@@ -3,6 +3,7 @@ package be.kdg.programming6.cargo.domain;
 import java.util.Objects;
 import java.util.Set;
 
+// floor-plan position
 public record Position(String code) {
 
     private static final Set<String> SINGLE_POSITIONS = Set.of("A1", "A2", "B1", "X");

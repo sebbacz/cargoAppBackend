@@ -2,6 +2,7 @@ package be.kdg.programming6.cargo.domain;
 
 import java.util.List;
 
+
 public record CheckReport(List<CheckResult> results) {
 
     public CheckReport {

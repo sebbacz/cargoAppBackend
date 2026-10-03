@@ -1,5 +1,6 @@
 package be.kdg.programming6.cargo.domain;
 
+
 public record CheckResult(String name, CheckKind kind, boolean passed, String reason) {
 
     public static CheckResult pass(String name, CheckKind kind) {

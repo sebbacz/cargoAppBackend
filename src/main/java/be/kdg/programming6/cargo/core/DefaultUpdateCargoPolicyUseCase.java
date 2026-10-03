@@ -1,0 +1,38 @@
+package be.kdg.programming6.cargo.core;
+
+import be.kdg.programming6.cargo.domain.CargoPolicy;
+import be.kdg.programming6.cargo.port.in.UpdateCargoPolicyCommand;
+import be.kdg.programming6.cargo.port.in.UpdateCargoPolicyUseCase;
+import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
+import be.kdg.programming6.cargo.port.out.CargoPolicyUpdatePort;
+import org.springframework.stereotype.Service;
+
+
+@Service
+class DefaultUpdateCargoPolicyUseCase implements UpdateCargoPolicyUseCase {
+
+    private final CargoPolicyLoadPort cargoPolicyLoadPort;
+    private final CargoPolicyUpdatePort cargoPolicyUpdatePort;
+
+    DefaultUpdateCargoPolicyUseCase(CargoPolicyLoadPort cargoPolicyLoadPort,
+                                     CargoPolicyUpdatePort cargoPolicyUpdatePort) {
+        this.cargoPolicyLoadPort = cargoPolicyLoadPort;
+        this.cargoPolicyUpdatePort = cargoPolicyUpdatePort;
+    }
+
+    // Adjusts the active cargo thresholds
+    // omitted fields keep their current values and the change takes effect on the next load check or finalisation
+    @Override
+    public void updateCargoPolicy(UpdateCargoPolicyCommand command) {
+        CargoPolicy current = cargoPolicyLoadPort.getCargoPolicy();
+        CargoPolicy updated = new CargoPolicy(
+                command.maxLateralWeightDifferencePercent() != null
+                        ? command.maxLateralWeightDifferencePercent()
+                        : current.maxLateralWeightDifferencePercent(),
+                command.offloadingConstraint() != null
+                        ? command.offloadingConstraint()
+                        : current.offloadingCheckKind()
+        );
+        cargoPolicyUpdatePort.save(updated);
+    }
+}

@@ -6,6 +6,7 @@ import be.kdg.programming6.common.FlightId;
 
 import java.util.Objects;
 
+
 public record AssignPositionCommand(
         FlightId flightId,
         UldCode uldCode,

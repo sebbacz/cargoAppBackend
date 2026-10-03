@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+// verifies that through-loaded ULDs do not physically block the offloading route of locally-destined ULDs
 public class OffloadingCheck implements LoadCheck {
 
     private static final String NAME = "Offloading";

@@ -4,6 +4,7 @@ import be.kdg.programming6.common.AirportCode;
 
 import java.util.Objects;
 
+
 public class UldBooking {
 
     private final UldCode uldCode;

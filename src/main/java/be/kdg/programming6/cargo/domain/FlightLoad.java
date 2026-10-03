@@ -18,7 +18,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-// position changes require an open loading window
+
 public class FlightLoad {
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
@@ -40,7 +40,7 @@ public class FlightLoad {
         return new FlightLoad(flightId, flightDestination, floorPlan);
     }
 
-  // booking
+    // booking
 
     public void bookUld(UldCode code, Weight weight, AirportCode destination) {
         requireNotFinalised();
@@ -53,7 +53,8 @@ public class FlightLoad {
 
     // load planning
 
-    // isLoadingWindowOpen as boolean keeps FlightLoad free of the flights aggregate
+
+
     public void assignPosition(UldCode code, Position position, boolean isLoadingWindowOpen) {
         requireNotFinalised();
         if (!isLoadingWindowOpen) {
@@ -78,6 +79,7 @@ public class FlightLoad {
         return new CheckReport(results);
     }
 
+    // soft warnings require explicit confirmation before finalisation
     public CheckReport declareFinal(List<LoadCheck> checks, CargoPolicy policy, boolean softWarningsConfirmed) {
         requireNotFinalised();
 
