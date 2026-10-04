@@ -1,20 +1,20 @@
-package be.kdg.programming6.common.events;
+package be.kdg.programming6.flights.domain.events;
 
 import be.kdg.programming6.common.FlightId;
+import be.kdg.programming6.common.events.DomainEvent;
 
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-// flights adapter/out publishes MVT-AA telegram on this event
+// flights-internal event
 public record ActualArrivalRecorded(
-        LocalDateTime eventPit,
+        OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
         OffsetDateTime ata
 ) implements DomainEvent {
 
     public ActualArrivalRecorded(FlightId flightId, OffsetDateTime ata) {
-        this(LocalDateTime.now(), UUID.randomUUID(), flightId, ata);
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, ata);
     }
 }

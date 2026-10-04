@@ -6,12 +6,11 @@ import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
-
 public record UldBooked(
-        LocalDateTime eventPit,
+        OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
         UldCode uldCode,
@@ -20,6 +19,6 @@ public record UldBooked(
 ) implements DomainEvent {
 
     public UldBooked(FlightId flightId, UldCode uldCode, Weight weight, AirportCode destination) {
-        this(LocalDateTime.now(), UUID.randomUUID(), flightId, uldCode, weight, destination);
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, uldCode, weight, destination);
     }
 }

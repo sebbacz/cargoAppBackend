@@ -1,0 +1,44 @@
+package be.kdg.programming6.flights.domain;
+
+import java.util.Objects;
+
+public class Delay {
+
+    // 12h max: beyond that the flight is rescheduled, not delayed
+    private static final int MIN_MINUTES = 1;
+    private static final int MAX_MINUTES = 720;
+
+    private final DelayId id;
+    private DelayCode code;
+    private int minutes;
+    private String description;
+    private final DelayType type;
+
+    public Delay(DelayId id, DelayCode code, int minutes, String description, DelayType type) {
+        this.id = Objects.requireNonNull(id);
+        this.type = Objects.requireNonNull(type);
+        applyChange(code, minutes, description);
+    }
+
+    public void change(DelayCode code, int minutes, String description) {
+        applyChange(code, minutes, description);
+    }
+
+    private void applyChange(DelayCode code, int minutes, String description) {
+        Objects.requireNonNull(code, "Delay code must not be null");
+        Objects.requireNonNull(description, "Description must not be null");
+        if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
+            throw new IllegalArgumentException(
+                "Delay minutes must be between %d and %d, was %d".formatted(MIN_MINUTES, MAX_MINUTES, minutes));
+        }
+        this.code = code;
+        this.minutes = minutes;
+        this.description = description;
+    }
+
+    public DelayId id() { return id; }
+    public DelayCode code() { return code; }
+    public int minutes() { return minutes; }
+    public String description() { return description; }
+    public DelayType type() { return type; }
+}

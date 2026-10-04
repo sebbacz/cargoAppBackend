@@ -1,2 +1,5 @@
 rootProject.name = "programming6"
-include(":simulation")
+
+if (file("simulation").exists()) {
+    include(":simulation")
+}

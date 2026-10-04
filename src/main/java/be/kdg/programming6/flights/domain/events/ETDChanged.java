@@ -1,20 +1,23 @@
-package be.kdg.programming6.common.events;
+package be.kdg.programming6.flights.domain.events;
 
 import be.kdg.programming6.common.FlightId;
+import be.kdg.programming6.common.events.DomainEvent;
 
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-// flights adapter/out publishes MVT-ED telegram on this event
+// flights-internal event
 public record ETDChanged(
-        LocalDateTime eventPit,
+        OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
         OffsetDateTime newETD
 ) implements DomainEvent {
 
+
+
+    //ETD
     public ETDChanged(FlightId flightId, OffsetDateTime newETD) {
-        this(LocalDateTime.now(), UUID.randomUUID(), flightId, newETD);
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, newETD);
     }
 }

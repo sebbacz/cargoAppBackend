@@ -100,7 +100,7 @@ public class FlightLoad {
                         b.uldCode().code(),
                         b.position().code(),
                         b.weight().inKilograms(),
-                        b.destination().code()))
+                        b.destination()))
                 .toList();
         domainEvents.add(new LoadDeclaredFinal(flightId, placedInfos));
         return report;
