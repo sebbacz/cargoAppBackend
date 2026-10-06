@@ -35,4 +35,4 @@ build/
 
 infrastructure/idp_mysql_data
 infrastructure/postgresql
-infrastructure/rabbitmq
+infrastructure/rabbitmqeventcatalog/
