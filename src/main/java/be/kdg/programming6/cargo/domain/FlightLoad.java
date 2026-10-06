@@ -40,6 +40,14 @@ public class FlightLoad {
         return new FlightLoad(flightId, flightDestination, floorPlan);
     }
 
+    public static FlightLoad restore(FlightId flightId, AirportCode flightDestination,
+                                          FloorPlan floorPlan, List<UldBooking> bookings, boolean finalised) {
+        FlightLoad load = new FlightLoad(flightId, flightDestination, floorPlan);
+        load.bookings.addAll(bookings);
+        load.finalised = finalised;
+        return load;
+    }
+
     // booking
 
     public void bookUld(UldCode code, Weight weight, AirportCode destination) {
@@ -79,7 +87,7 @@ public class FlightLoad {
         return new CheckReport(results);
     }
 
-    // soft warnings require explicit confirmation before finalisation
+    //  warnings require explicit confirmation before finalisation
     public CheckReport declareFinal(List<LoadCheck> checks, CargoPolicy policy, boolean softWarningsConfirmed) {
         requireNotFinalised();
 

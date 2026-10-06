@@ -1,7 +1,6 @@
 package be.kdg.programming6.flights.core;
 
 import be.kdg.programming6.flights.port.in.CreateFlightCommand;
-import be.kdg.programming6.flights.port.in.CreateFlightUseCase;
 import be.kdg.programming6.flights.port.in.ProcessScheduleMessageUseCase;
 import be.kdg.programming6.flights.port.in.ScheduleRecord;
 import org.springframework.stereotype.Service;
@@ -16,10 +15,10 @@ import java.util.List;
 @Service
 class DefaultProcessScheduleMessageUseCase implements ProcessScheduleMessageUseCase {
 
-    private final CreateFlightUseCase createFlightUseCase;
+    private final FlightCreator flightCreator;
 
-    DefaultProcessScheduleMessageUseCase(CreateFlightUseCase createFlightUseCase) {
-        this.createFlightUseCase = createFlightUseCase;
+    DefaultProcessScheduleMessageUseCase(FlightCreator flightCreator) {
+        this.flightCreator = flightCreator;
     }
 
     @Override
@@ -30,7 +29,7 @@ class DefaultProcessScheduleMessageUseCase implements ProcessScheduleMessageUseC
                 LocalDate arrivalDate = record.isOvernightFlight() ? date.plusDays(1) : date;
                 OffsetDateTime std = OffsetDateTime.of(date, record.scheduledDepartureTime(), ZoneOffset.UTC);
                 OffsetDateTime sta = OffsetDateTime.of(arrivalDate, record.scheduledArrivalTime(), ZoneOffset.UTC);
-                createFlightUseCase.createIfAbsent(new CreateFlightCommand(
+                flightCreator.createIfAbsent(new CreateFlightCommand(
                         record.toFlightIdFor(date),
                         std,
                         sta,

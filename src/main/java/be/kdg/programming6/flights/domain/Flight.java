@@ -58,6 +58,20 @@ public class Flight {
         return flight;
     }
 
+    public static Flight restore(FlightId id, OffsetDateTime std, OffsetDateTime sta,
+                                      AirportCode arrivalAirport, String aircraftRegistration,
+                                      FlightState state, List<Delay> departureDelays, List<Delay> arrivalDelays,
+                                      OffsetDateTime atd, OffsetDateTime ata, boolean loadFinalised) {
+        Flight flight = new Flight(id, std, sta, arrivalAirport, aircraftRegistration);
+        flight.state = state;
+        flight.departureDelays.addAll(departureDelays);
+        flight.arrivalDelays.addAll(arrivalDelays);
+        flight.atd = atd;
+        flight.ata = ata;
+        flight.loadFinalised = loadFinalised;
+        return flight;
+    }
+
     // delays
 
     // departure delay shifts both ETD and ETA and re-announces to partners via MVT-ED + MVT-EA

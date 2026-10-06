@@ -21,7 +21,7 @@ class DefaultUpdateCargoPolicyUseCase implements UpdateCargoPolicyUseCase {
     }
 
     // Adjusts the active cargo thresholds
-    // omitted fields keep their current values and the change takes effect on the next load check or finalisation
+    // keep their current values and the change takes effect on the next load
     @Override
     public void updateCargoPolicy(UpdateCargoPolicyCommand command) {
         CargoPolicy current = cargoPolicyLoadPort.getCargoPolicy();

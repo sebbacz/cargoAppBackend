@@ -2,31 +2,29 @@ package be.kdg.programming6.cargo.core;
 
 import be.kdg.programming6.cargo.domain.exception.UldAlreadyBookedException;
 import be.kdg.programming6.cargo.port.in.BookUldCommand;
-import be.kdg.programming6.cargo.port.in.BookUldUseCase;
 import be.kdg.programming6.cargo.port.in.ProcessUldMessageUseCase;
 import be.kdg.programming6.cargo.port.in.UldRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-
+// Accepts an incoming ULD booking from the cargo system and records it on the flight
+// duplicate bookings for the same ULD on the same flight are silently discarded
 @Service
 class DefaultProcessUldMessageUseCase implements ProcessUldMessageUseCase {
 
     private static final Logger logger = LoggerFactory.getLogger(DefaultProcessUldMessageUseCase.class);
 
-    private final BookUldUseCase bookUldUseCase;
+    private final UldBooker uldBooker;
 
-    DefaultProcessUldMessageUseCase(BookUldUseCase bookUldUseCase) {
-        this.bookUldUseCase = bookUldUseCase;
+    DefaultProcessUldMessageUseCase(UldBooker uldBooker) {
+        this.uldBooker = uldBooker;
     }
 
-    // Accepts an incoming ULD booking from the cargo system and records it on the flight manifest
-    // duplicate bookings for the same ULD on the same flight are silently discarded
     @Override
     public void process(UldRecord record) {
         try {
-            bookUldUseCase.book(new BookUldCommand(
+            uldBooker.book(new BookUldCommand(
                     record.flightId(),
                     record.uldCode(),
                     record.weight(),
