@@ -2,7 +2,6 @@ package be.kdg.programming6.flights.adapter.out;
 
 import be.kdg.programming6.flights.domain.FlightState;
 import jakarta.persistence.*;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -15,7 +14,6 @@ import java.util.UUID;
 class FlightJpaEntity {
 
     @Id
-    @UuidGenerator
     private UUID id;
 
     @Column(nullable = false)
@@ -49,10 +47,33 @@ class FlightJpaEntity {
     @Column(nullable = false)
     private boolean loadFinalised;
 
-    @OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    //@OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<DelayJpaEntity> delays = new ArrayList<>();
 
     protected FlightJpaEntity() {}
+
+    FlightJpaEntity(UUID id, String flightNumber, LocalDate scheduledDepartureDate, String departureAirport,
+                    OffsetDateTime std, OffsetDateTime sta, String arrivalAirport,
+                    String aircraftRegistration, FlightState state,
+                    OffsetDateTime atd, OffsetDateTime ata, boolean loadFinalised) {
+        this.id = id;
+        this.flightNumber = flightNumber;
+        this.scheduledDepartureDate = scheduledDepartureDate;
+        this.departureAirport = departureAirport;
+        this.std = std;
+        this.sta = sta;
+        this.arrivalAirport = arrivalAirport;
+        this.aircraftRegistration = aircraftRegistration;
+        this.state = state;
+        this.atd = atd;
+        this.ata = ata;
+        this.loadFinalised = loadFinalised;
+    }
+
+    void setDelays(List<DelayJpaEntity> delays) {
+        this.delays.clear();
+        this.delays.addAll(delays);
+    }
 
     UUID getId() { return id; }
     String getFlightNumber() { return flightNumber; }
@@ -67,16 +88,4 @@ class FlightJpaEntity {
     OffsetDateTime getAta() { return ata; }
     boolean isLoadFinalised() { return loadFinalised; }
     List<DelayJpaEntity> getDelays() { return delays; }
-
-    void setFlightNumber(String flightNumber) { this.flightNumber = flightNumber; }
-    void setScheduledDepartureDate(LocalDate scheduledDepartureDate) { this.scheduledDepartureDate = scheduledDepartureDate; }
-    void setDepartureAirport(String departureAirport) { this.departureAirport = departureAirport; }
-    void setStd(OffsetDateTime std) { this.std = std; }
-    void setSta(OffsetDateTime sta) { this.sta = sta; }
-    void setArrivalAirport(String arrivalAirport) { this.arrivalAirport = arrivalAirport; }
-    void setAircraftRegistration(String aircraftRegistration) { this.aircraftRegistration = aircraftRegistration; }
-    void setState(FlightState state) { this.state = state; }
-    void setAtd(OffsetDateTime atd) { this.atd = atd; }
-    void setAta(OffsetDateTime ata) { this.ata = ata; }
-    void setLoadFinalised(boolean loadFinalised) { this.loadFinalised = loadFinalised; }
 }
