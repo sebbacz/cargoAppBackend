@@ -6,6 +6,7 @@ import be.kdg.programming6.flights.port.in.MarkLoadFinalisedUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ class DefaultMarkLoadFinalisedUseCase implements MarkLoadFinalisedUseCase {
     }
 
     @Override
+    @Transactional
     public void markFinalised(FlightId flightId) {
         Flight flight = flightLoadPort.findById(flightId)
                 .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + flightId));

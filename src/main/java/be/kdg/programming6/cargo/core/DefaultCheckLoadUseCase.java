@@ -9,6 +9,7 @@ import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.common.FlightId;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -30,6 +31,7 @@ class DefaultCheckLoadUseCase implements CheckLoadUseCase {
 
     // Inspects the current cargo arrangement against the active thresholds
     @Override
+    @Transactional(readOnly = true)
     public CheckReport check(FlightId flightId) {
         FlightLoad load = cargoLoadPort.findByFlightId(flightId)
                 .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + flightId));

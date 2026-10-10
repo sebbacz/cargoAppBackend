@@ -4,6 +4,7 @@ import be.kdg.programming6.flights.domain.FlightPolicy;
 import be.kdg.programming6.flights.port.in.GetFlightPolicyUseCase;
 import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 // admin reads the current configurable thresholds
 // loading window offsets, actual-time tolerance, flight retention period
@@ -17,6 +18,7 @@ class DefaultGetFlightPolicyUseCase implements GetFlightPolicyUseCase {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public FlightPolicy getFlightPolicy() {
         return flightPolicyLoadPort.get();
     }

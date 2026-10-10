@@ -2,7 +2,8 @@ package be.kdg.programming6.flights.domain;
 
 import java.time.Duration;
 
-// configurable thresholds that govern flight behaviour; changed by admin only
+// configurable thresholds that flight behaviour
+// changed by admin only
 public record FlightPolicy(
         Duration loadingWindowOpening,
         Duration loadingWindowClosing,

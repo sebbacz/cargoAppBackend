@@ -8,6 +8,7 @@ import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ class DefaultRecordActualArrivalUseCase implements RecordActualArrivalUseCase {
     }
 
     @Override
+    @Transactional
     public void recordArrival(RecordActualArrivalCommand command) {
         FlightPolicy policy = flightPolicyLoadPort.get();
         Flight flight = flightLoadPort.findById(command.flightId())

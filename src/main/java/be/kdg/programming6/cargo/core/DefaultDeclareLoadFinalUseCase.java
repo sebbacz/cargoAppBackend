@@ -10,6 +10,7 @@ import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,8 +33,9 @@ class DefaultDeclareLoadFinalUseCase implements DeclareLoadFinalUseCase {
         this.cargoUpdatePorts = cargoUpdatePorts;
     }
 
-    // Locks the cargo manifest for departure, critical safety violations block finalisation entirely
+    // Locks the cargo for departure critical safety violations block finalisation entirely
     @Override
+    @Transactional
     public CheckReport declareFinal(DeclareLoadFinalCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
                 .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));

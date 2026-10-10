@@ -7,6 +7,7 @@ import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
 import be.kdg.programming6.cargo.port.out.LoadingWindowPort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -26,8 +27,9 @@ class DefaultAssignPositionUseCase implements AssignPositionUseCase {
         this.cargoUpdatePorts = cargoUpdatePorts;
     }
 
-    // Places a booked ULD onto a floor-plan position on the aircraft, only permitted while the loading window before estimated departure is open
+    // place booked ULD onto a floor plan position on the aircraft, only permitted while the loading window before estimated departure is open
     @Override
+    @Transactional
     public void assign(AssignPositionCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
                 .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));
