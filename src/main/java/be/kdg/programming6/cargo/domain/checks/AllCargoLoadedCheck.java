@@ -27,6 +27,6 @@ public class AllCargoLoadedCheck implements LoadCheck {
                 .orElse("");
 
         return CheckResult.fail(NAME, CheckKind.SOFT,
-                "The following booked ULDs have no position and will stay behind: " + codes);
+                "booked ULDs have no position and will stay behind: " + codes);
     }
 }

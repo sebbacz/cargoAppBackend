@@ -6,6 +6,7 @@ import be.kdg.programming6.flights.port.in.UpdateFlightPolicyUseCase;
 import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
 import be.kdg.programming6.flights.port.out.FlightPolicyUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 // admin changes one or more policy thresholds without a new release
 // null command fields keep the current value
@@ -22,6 +23,7 @@ class DefaultUpdateFlightPolicyUseCase implements UpdateFlightPolicyUseCase {
     }
 
     @Override
+    @Transactional
     public void updateFlightPolicy(UpdateFlightPolicyCommand command) {
         FlightPolicy current = flightPolicyLoadPort.get();
         FlightPolicy updated = new FlightPolicy(

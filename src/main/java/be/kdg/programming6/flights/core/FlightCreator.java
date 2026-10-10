@@ -7,6 +7,7 @@ import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,6 +24,7 @@ class FlightCreator {
         this.flightUpdatePorts = flightUpdatePorts;
     }
 
+    @Transactional
     boolean createIfAbsent(CreateFlightCommand command) {
         if (flightLoadPort.existsById(command.flightId())) {
             logger.warn("Flight {} already exists, skipping creation", command.flightId());

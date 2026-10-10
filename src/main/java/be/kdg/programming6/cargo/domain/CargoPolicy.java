@@ -13,7 +13,7 @@ public record CargoPolicy(
     }
 
     public boolean isLateralImbalanceAcceptable(BigDecimal leftKg, BigDecimal rightKg) {
-        // both sides empty = balanced (no cargo yet)
+        // both sides empty = balanced
         // one side empty with the other loaded = always fails
         if (leftKg.compareTo(BigDecimal.ZERO) == 0 && rightKg.compareTo(BigDecimal.ZERO) == 0) return true;
         BigDecimal heavier = leftKg.max(rightKg);

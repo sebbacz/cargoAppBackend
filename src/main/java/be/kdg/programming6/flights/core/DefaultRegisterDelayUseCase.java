@@ -9,6 +9,7 @@ import be.kdg.programming6.flights.port.in.RegisterDelayUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -27,6 +28,7 @@ class DefaultRegisterDelayUseCase implements RegisterDelayUseCase {
     }
 
     @Override
+    @Transactional
     public DelayId register(RegisterDelayCommand command) {
         Flight flight = flightLoadPort.findById(command.flightId())
                 .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + command.flightId()));

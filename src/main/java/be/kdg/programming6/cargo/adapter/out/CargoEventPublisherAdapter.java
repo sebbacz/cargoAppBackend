@@ -6,7 +6,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-// ensure events are published only after InMemoryCargoAdapter
+
 @Component
 @Order(2)
 class CargoEventPublisherAdapter implements CargoUpdatePort {

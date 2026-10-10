@@ -10,9 +10,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+
+
 import java.util.List;
 
-// creates the matching FlightLoad so cargo is ready to receive ULDs
+// creates the matching FlightLoad so cargo is ready to receive ulds
 @Component
 class FlightCreatedListenerAdapter {
 
@@ -32,7 +34,7 @@ class FlightCreatedListenerAdapter {
             logger.warn("FlightLoad already exists for {}, skipping creation", event.flightId());
             return;
         }
-        // B747-400F main deck
+        // B747-400F
         FlightLoad load = FlightLoad.create(event.flightId(), event.arrivalAirport(), FloorPlan.boeing747400MainDeck());
         cargoUpdatePorts.forEach(port -> port.update(load));
     }

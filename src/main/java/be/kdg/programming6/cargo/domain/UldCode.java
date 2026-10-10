@@ -2,7 +2,7 @@ package be.kdg.programming6.cargo.domain;
 
 import java.util.Objects;
 
-// wrapping the IATA ULD identifier
+// the IATA ULD identifier
 public record UldCode(String code) {
 
     public UldCode {

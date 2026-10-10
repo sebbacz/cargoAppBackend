@@ -27,7 +27,15 @@ class CargoPolicyJpaEntity {
         this.offloadingCheckKind = offloadingCheckKind;
     }
 
-    int getId() { return id; }
-    BigDecimal getMaxLateralWeightDifferencePercent() { return maxLateralWeightDifferencePercent; }
-    CheckKind getOffloadingCheckKind() { return offloadingCheckKind; }
+    public int getId() {
+        return id;
+    }
+
+    public BigDecimal getMaxLateralWeightDifferencePercent() {
+        return maxLateralWeightDifferencePercent;
+    }
+
+    public CheckKind getOffloadingCheckKind() {
+        return offloadingCheckKind;
+    }
 }

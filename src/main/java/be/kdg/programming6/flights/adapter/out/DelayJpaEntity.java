@@ -2,7 +2,6 @@ package be.kdg.programming6.flights.adapter.out;
 
 import be.kdg.programming6.flights.domain.DelayType;
 import jakarta.persistence.*;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
 
@@ -11,11 +10,7 @@ import java.util.UUID;
 class DelayJpaEntity {
 
     @Id
-    @UuidGenerator
     private UUID id;
-
-    @Column(nullable = false)
-    private UUID delayId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "flight_id", nullable = false)
@@ -36,17 +31,19 @@ class DelayJpaEntity {
 
     protected DelayJpaEntity() {}
 
-    UUID getDelayId() { return delayId; }
+    DelayJpaEntity(UUID id, FlightJpaEntity flight, String code, int minutes, String description, DelayType type) {
+        this.id = id;
+        this.flight = flight;
+        this.code = code;
+        this.minutes = minutes;
+        this.description = description;
+        this.type = type;
+    }
+
+    UUID getId() { return id; }
     FlightJpaEntity getFlight() { return flight; }
     String getCode() { return code; }
     int getMinutes() { return minutes; }
     String getDescription() { return description; }
     DelayType getType() { return type; }
-
-    void setDelayId(UUID delayId) { this.delayId = delayId; }
-    void setFlight(FlightJpaEntity flight) { this.flight = flight; }
-    void setCode(String code) { this.code = code; }
-    void setMinutes(int minutes) { this.minutes = minutes; }
-    void setDescription(String description) { this.description = description; }
-    void setType(DelayType type) { this.type = type; }
 }

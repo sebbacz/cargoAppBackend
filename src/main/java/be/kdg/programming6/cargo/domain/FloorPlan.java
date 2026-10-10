@@ -54,7 +54,7 @@ public class FloorPlan {
         return CARGO_DOOR;
     }
 
-    //detect whether a through-loaded ULD blocks the offloading route of a local ULD
+    //detect whether ULD blocks the offloading route of a local ULD
     public List<Position> routeToDoor(Position from) {
         if (from.isNose()) {
             return List.of(new Position("CL"), new Position("CR"));

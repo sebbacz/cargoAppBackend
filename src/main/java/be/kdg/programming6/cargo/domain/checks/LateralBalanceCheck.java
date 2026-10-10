@@ -36,7 +36,7 @@ public class LateralBalanceCheck implements LoadCheck {
         BigDecimal lighter = leftKg.min(rightKg);
         String side = leftKg.compareTo(rightKg) > 0 ? "left" : "right";
         return CheckResult.fail(NAME, CheckKind.HARD,
-                "Total weight on %s side (%s kg) exceeds %s kg by more than %s%%"
+                "weight on %s side (%s kg) exceeds %s kg by more than %s%%"
                         .formatted(side,
                                 heavier.setScale(0, RoundingMode.HALF_UP),
                                 lighter.setScale(0, RoundingMode.HALF_UP),

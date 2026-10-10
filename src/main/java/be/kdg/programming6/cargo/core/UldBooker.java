@@ -5,6 +5,7 @@ import be.kdg.programming6.cargo.port.in.BookUldCommand;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ class UldBooker {
         this.cargoUpdatePorts = cargoUpdatePorts;
     }
 
+    @Transactional
     void book(BookUldCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
                 .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));

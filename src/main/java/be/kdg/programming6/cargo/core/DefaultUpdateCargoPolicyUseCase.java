@@ -6,6 +6,7 @@ import be.kdg.programming6.cargo.port.in.UpdateCargoPolicyUseCase;
 import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoPolicyUpdatePort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -23,6 +24,7 @@ class DefaultUpdateCargoPolicyUseCase implements UpdateCargoPolicyUseCase {
     // Adjusts the active cargo thresholds
     // keep their current values and the change takes effect on the next load
     @Override
+    @Transactional
     public void updateCargoPolicy(UpdateCargoPolicyCommand command) {
         CargoPolicy current = cargoPolicyLoadPort.getCargoPolicy();
         CargoPolicy updated = new CargoPolicy(
