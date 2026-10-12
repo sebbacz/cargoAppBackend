@@ -4,7 +4,7 @@ import be.kdg.programming6.cargo.domain.FlightLoad;
 import be.kdg.programming6.cargo.domain.FloorPlan;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
-import be.kdg.programming6.common.events.FlightCreated;
+import be.kdg.programming6.common.events.FlightCreatedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -29,7 +29,7 @@ class FlightCreatedListenerAdapter {
     }
 
     @EventListener
-    void on(FlightCreated event) {
+    void on(FlightCreatedEvent event) {
         if (cargoLoadPort.findByFlightId(event.flightId()).isPresent()) {
             logger.warn("FlightLoad already exists for {}, skipping creation", event.flightId());
             return;

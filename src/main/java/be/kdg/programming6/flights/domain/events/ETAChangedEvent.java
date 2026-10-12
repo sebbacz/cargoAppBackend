@@ -1,0 +1,23 @@
+package be.kdg.programming6.flights.domain.events;
+
+import be.kdg.programming6.common.AirportCode;
+import be.kdg.programming6.common.FlightId;
+import be.kdg.programming6.common.events.DomainEvent;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+public record ETAChangedEvent(
+        OffsetDateTime eventPit,
+        UUID eventUUID,
+        FlightId flightId,
+        String aircraftRegistration,
+        AirportCode arrivalAirport,
+        OffsetDateTime newETA
+) implements DomainEvent {
+
+    public ETAChangedEvent(FlightId flightId, String aircraftRegistration,
+                           AirportCode arrivalAirport, OffsetDateTime newETA) {
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, aircraftRegistration, arrivalAirport, newETA);
+    }
+}

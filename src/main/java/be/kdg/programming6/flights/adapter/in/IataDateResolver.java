@@ -1,10 +1,8 @@
-package be.kdg.programming6.common;
+package be.kdg.programming6.flights.adapter.in;
 
 import java.time.*;
 
-// turns the partial date/time fields of an IATA telegram into full timestamps
-// used by both incoming feed adapters (SSM, ULD) and outgoing MVT formatting
-public class IataDateResolver {
+class IataDateResolver {
 
     public LocalDate resolveDate(int dayOfMonth, OffsetDateTime readMoment) {
         LocalDate today = readMoment.withOffsetSameInstant(ZoneOffset.UTC).toLocalDate();
@@ -33,7 +31,6 @@ public class IataDateResolver {
         long minDistance = Long.MAX_VALUE;
         for (OffsetDateTime c : candidates) {
             long distance = Math.abs(Duration.between(readMoment, c).toMinutes());
-            // when two candidates are equally far away, prefer the later one
             if (distance < minDistance || (distance == minDistance && c.isAfter(nearest))) {
                 minDistance = distance;
                 nearest = c;
@@ -46,7 +43,6 @@ public class IataDateResolver {
         return nearest;
     }
 
-    // finds the date with the given day-of-month closest to today across prev/current/next month
     private LocalDate nearestDate(int day, LocalDate today) {
         YearMonth thisMonth = YearMonth.of(today.getYear(), today.getMonth());
         YearMonth prevMonth = thisMonth.minusMonths(1);
@@ -57,7 +53,6 @@ public class IataDateResolver {
         for (LocalDate d : new LocalDate[]{safeDate(prevMonth, day), safeDate(thisMonth, day), safeDate(nextMonth, day)}) {
             if (d == null) continue;
             long dist = Math.abs(today.toEpochDay() - d.toEpochDay());
-            // when past and future are equally far away, prefer the future date
             if (dist < bestDist || (dist == bestDist && d.isAfter(today))) {
                 bestDist = dist;
                 best = d;
@@ -66,7 +61,6 @@ public class IataDateResolver {
         return best;
     }
 
-    // returns null when the day does not exist in the given month (e.g. 30 February)
     private LocalDate safeDate(YearMonth ym, int day) {
         if (day < 1 || day > ym.lengthOfMonth()) return null;
         return ym.atDay(day);
