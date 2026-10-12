@@ -3,11 +3,11 @@ package be.kdg.programming6.flights.domain;
 import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
-import be.kdg.programming6.common.events.FlightCreated;
-import be.kdg.programming6.flights.domain.events.ActualArrivalRecorded;
-import be.kdg.programming6.flights.domain.events.ActualDepartureRecorded;
-import be.kdg.programming6.flights.domain.events.ETAChanged;
-import be.kdg.programming6.flights.domain.events.ETDChanged;
+import be.kdg.programming6.common.events.FlightCreatedEvent;
+import be.kdg.programming6.flights.domain.events.ActualArrivalRecordedEvent;
+import be.kdg.programming6.flights.domain.events.ActualDepartureRecordedEvent;
+import be.kdg.programming6.flights.domain.events.ETAChangedEvent;
+import be.kdg.programming6.flights.domain.events.ETDChangedEvent;
 import be.kdg.programming6.flights.domain.exception.ActualTimeToleranceExceededException;
 import be.kdg.programming6.flights.domain.exception.InvalidFlightStateException;
 import be.kdg.programming6.flights.domain.exception.LoadNotFinalisedException;
@@ -54,7 +54,7 @@ public class Flight {
     public static Flight schedule(FlightId id, OffsetDateTime std, OffsetDateTime sta,
                                   AirportCode arrivalAirport, String aircraftRegistration) {
         Flight flight = new Flight(id, std, sta, arrivalAirport, aircraftRegistration);
-        flight.domainEvents.add(new FlightCreated(id, std, sta, arrivalAirport, aircraftRegistration));
+        flight.domainEvents.add(new FlightCreatedEvent(id, std, sta, arrivalAirport, aircraftRegistration));
         return flight;
     }
 
@@ -83,14 +83,14 @@ public class Flight {
         return delay;
     }
 
-    // arrival delay shifts only ETA and re-announces via MVT-EA; still allowed after departure
+    // arrival delay shifts only ETA and re-announces via MVT-EA and still allowed after departure
     public Delay registerArrivalDelay(DelayCode code, int minutes, String description) {
         if (state == FlightState.LANDED) {
             throw new InvalidFlightStateException("Cannot register an arrival delay after landing");
         }
         Delay delay = new Delay(DelayId.generate(), code, minutes, description, DelayType.ARRIVAL);
         arrivalDelays.add(delay);
-        domainEvents.add(new ETAChanged(id, calculateETA()));
+        domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
         return delay;
     }
 
@@ -102,7 +102,7 @@ public class Flight {
         if (delay.type() == DelayType.DEPARTURE) {
             fireETDAndETAChanged();
         } else {
-            domainEvents.add(new ETAChanged(id, calculateETA()));
+            domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
         }
     }
 
@@ -115,7 +115,7 @@ public class Flight {
             fireETDAndETAChanged();
         } else {
             arrivalDelays.remove(delay);
-            domainEvents.add(new ETAChanged(id, calculateETA()));
+            domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
         }
     }
 
@@ -128,7 +128,7 @@ public class Flight {
         validateActualTime(atd, calculateETD(), tolerance, "departure");
         this.atd = atd;
         this.state = FlightState.DEPARTED;
-        domainEvents.add(new ActualDepartureRecorded(id, atd));
+        domainEvents.add(new ActualDepartureRecordedEvent(id, aircraftRegistration, atd));
     }
 
     // ATA cannot exceed ETA by more than the configured tolerance — planner must register a delay first if it does
@@ -140,7 +140,7 @@ public class Flight {
         validateActualTime(ata, calculateETA(), tolerance, "arrival");
         this.ata = ata;
         this.state = FlightState.LANDED;
-        domainEvents.add(new ActualArrivalRecorded(id, ata));
+        domainEvents.add(new ActualArrivalRecordedEvent(id, aircraftRegistration, arrivalAirport, ata));
     }
 
     // triggered by LoadDeclaredFinal from the cargo BC; unlocks departure recording
@@ -208,8 +208,8 @@ public class Flight {
     }
 
     private void fireETDAndETAChanged() {
-        domainEvents.add(new ETDChanged(id, calculateETD()));
-        domainEvents.add(new ETAChanged(id, calculateETA()));
+        domainEvents.add(new ETDChangedEvent(id, aircraftRegistration, calculateETD()));
+        domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
     }
 
     // getters

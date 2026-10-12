@@ -6,18 +6,15 @@ import be.kdg.programming6.common.events.DomainEvent;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-// flights-internal event
-public record ETDChanged(
+public record ActualDepartureRecordedEvent(
         OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
-        OffsetDateTime newETD
+        String aircraftRegistration,
+        OffsetDateTime atd
 ) implements DomainEvent {
 
-
-
-    //ETD
-    public ETDChanged(FlightId flightId, OffsetDateTime newETD) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, newETD);
+    public ActualDepartureRecordedEvent(FlightId flightId, String aircraftRegistration, OffsetDateTime atd) {
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, aircraftRegistration, atd);
     }
 }

@@ -1,8 +1,8 @@
 package be.kdg.programming6.cargo.domain;
 
 import be.kdg.programming6.cargo.domain.checks.LoadCheck;
-import be.kdg.programming6.cargo.domain.events.PositionAssigned;
-import be.kdg.programming6.cargo.domain.events.UldBooked;
+import be.kdg.programming6.cargo.domain.events.PositionAssignedEvent;
+import be.kdg.programming6.cargo.domain.events.UldBookedEvent;
 import be.kdg.programming6.cargo.domain.exception.HardCheckFailedException;
 import be.kdg.programming6.cargo.domain.exception.LoadAlreadyFinalisedException;
 import be.kdg.programming6.cargo.domain.exception.LoadingWindowClosedException;
@@ -10,7 +10,7 @@ import be.kdg.programming6.cargo.domain.exception.UldAlreadyBookedException;
 import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
-import be.kdg.programming6.common.events.LoadDeclaredFinal;
+import be.kdg.programming6.common.events.LoadDeclaredFinalEvent;
 import be.kdg.programming6.common.events.PlacedUldInfo;
 
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ public class FlightLoad {
             throw new UldAlreadyBookedException(code);
         }
         bookings.add(new UldBooking(code, weight, destination));
-        domainEvents.add(new UldBooked(flightId, code, weight, destination));
+        domainEvents.add(new UldBookedEvent(flightId, code, weight, destination));
     }
 
     // load planning
@@ -75,7 +75,7 @@ public class FlightLoad {
             throw new IllegalArgumentException("Position %s is already occupied".formatted(position));
         }
         findBooking(code).assignPosition(position);
-        domainEvents.add(new PositionAssigned(flightId, code, position));
+        domainEvents.add(new PositionAssignedEvent(flightId, code, position));
     }
 
     //  load checks
@@ -110,7 +110,7 @@ public class FlightLoad {
                         b.weight().inKilograms(),
                         b.destination()))
                 .toList();
-        domainEvents.add(new LoadDeclaredFinal(flightId, placedInfos));
+        domainEvents.add(new LoadDeclaredFinalEvent(flightId, placedInfos));
         return report;
     }
 

@@ -6,15 +6,15 @@ import be.kdg.programming6.common.events.DomainEvent;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-//  publishes MVT-AD telegram on this event
-public record ActualDepartureRecorded(
+public record ETDChangedEvent(
         OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
-        OffsetDateTime atd
+        String aircraftRegistration,
+        OffsetDateTime newETD
 ) implements DomainEvent {
 
-    public ActualDepartureRecorded(FlightId flightId, OffsetDateTime atd) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, atd);
+    public ETDChangedEvent(FlightId flightId, String aircraftRegistration, OffsetDateTime newETD) {
+        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, aircraftRegistration, newETD);
     }
 }

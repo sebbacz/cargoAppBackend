@@ -6,8 +6,8 @@ import be.kdg.programming6.common.FlightId;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-// published by flights BC, consumed by cargo BC to create a matching FlightLoad
-public record FlightCreated(
+// published by flights BC -> by cargo BC to create a matching FlightLoad
+public record FlightCreatedEvent(
         OffsetDateTime eventPit,
         UUID eventUUID,
         FlightId flightId,
@@ -17,8 +17,8 @@ public record FlightCreated(
         String aircraftRegistration
 ) implements DomainEvent {
 
-    public FlightCreated(FlightId flightId, OffsetDateTime std, OffsetDateTime sta,
-                         AirportCode arrivalAirport, String aircraftRegistration) {
+    public FlightCreatedEvent(FlightId flightId, OffsetDateTime std, OffsetDateTime sta,
+                              AirportCode arrivalAirport, String aircraftRegistration) {
         this(OffsetDateTime.now(), UUID.randomUUID(),
                 flightId, std, sta, arrivalAirport, aircraftRegistration);
     }

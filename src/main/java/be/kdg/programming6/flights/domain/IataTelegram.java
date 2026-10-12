@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 
 
 
-// cargo, and crew scheduling whenever a flight's estimated or actual times change.
+// cargo, and crew scheduling whenever a flights estimated or actual times change.
 public class IataTelegram {
 
     private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("dd");
