@@ -15,7 +15,7 @@ services:
       - kdg-backend
     volumes:
       - ./postgresql/data:/var/lib/postgresql
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d
+      - ./infra/init-scripts/sql:/docker-entrypoint-initdb.d
 
   app_rabbitmq:
     image: rabbitmq:4.3.6-management

@@ -47,7 +47,7 @@ class FlightJpaEntity {
     @Column(nullable = false)
     private boolean loadFinalised;
 
-    //@OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "flight", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<DelayJpaEntity> delays = new ArrayList<>();
 
     protected FlightJpaEntity() {}

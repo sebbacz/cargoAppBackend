@@ -27,6 +27,8 @@ class CargoPolicyJpaEntity {
         this.offloadingCheckKind = offloadingCheckKind;
     }
 
+
+
     public int getId() {
         return id;
     }

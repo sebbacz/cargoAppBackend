@@ -4,7 +4,6 @@ import be.kdg.programming6.cargo.domain.CargoPolicy;
 import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoPolicyUpdatePort;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Component
 class CargoPolicyPersistenceAdapter implements CargoPolicyLoadPort, CargoPolicyUpdatePort {
@@ -18,7 +17,6 @@ class CargoPolicyPersistenceAdapter implements CargoPolicyLoadPort, CargoPolicyU
     }
 
     @Override
-    @Transactional(readOnly = true)
     public CargoPolicy getCargoPolicy() {
         return repository.findById(POLICY_ID)
                 .map(e -> new CargoPolicy(
@@ -28,7 +26,6 @@ class CargoPolicyPersistenceAdapter implements CargoPolicyLoadPort, CargoPolicyU
     }
 
     @Override
-    @Transactional
     public void save(CargoPolicy policy) {
         repository.save(new CargoPolicyJpaEntity(
                 POLICY_ID,

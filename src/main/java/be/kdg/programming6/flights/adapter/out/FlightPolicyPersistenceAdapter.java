@@ -4,7 +4,6 @@ import be.kdg.programming6.flights.domain.FlightPolicy;
 import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
 import be.kdg.programming6.flights.port.out.FlightPolicyUpdatePort;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 
@@ -20,7 +19,6 @@ class FlightPolicyPersistenceAdapter implements FlightPolicyLoadPort, FlightPoli
     }
 
     @Override
-    @Transactional(readOnly = true)
     public FlightPolicy get() {
         return repository.findById(POLICY_ID)
                 .map(e -> new FlightPolicy(
@@ -32,7 +30,6 @@ class FlightPolicyPersistenceAdapter implements FlightPolicyLoadPort, FlightPoli
     }
 
     @Override
-    @Transactional
     public void save(FlightPolicy policy) {
         repository.save(new FlightPolicyJpaEntity(
                 POLICY_ID,

@@ -7,7 +7,6 @@ import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,8 +22,8 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
         this.flightLoads = flightLoads;
     }
 
+    // FlightId is a composite key — all three fields must match
     @Override
-    @Transactional(readOnly = true)
     public Optional<FlightLoad> findByFlightId(FlightId flightId) {
         return flightLoads.findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
                         flightId.flightNumber(),
@@ -33,8 +32,8 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
                 .map(this::toDomain);
     }
 
+    // reuse the existing db rows UUID so JPA issues an UPDATE, not a second INSERT
     @Override
-    @Transactional
     public void update(FlightLoad flightLoad) {
         FlightId fid = flightLoad.flightId();
         UUID id = flightLoads.findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
@@ -44,6 +43,7 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
         flightLoads.save(toJpaEntity(id, flightLoad));
     }
 
+  // maps the FlightLoad aggregate to its JPA entity for persistence
     private FlightLoadJpaEntity toJpaEntity(UUID id, FlightLoad load) {
         FlightId fid = load.flightId();
         FlightLoadJpaEntity entity = new FlightLoadJpaEntity(
@@ -60,6 +60,7 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
         return entity;
     }
 
+    //  maps a ULD booking to its JPA entity linked to the flight load
     private UldBookingJpaEntity toBookingEntity(UldBooking booking, FlightLoadJpaEntity parent) {
         return new UldBookingJpaEntity(
                 parent,
@@ -70,6 +71,7 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
                 booking.hasPosition() ? booking.position().code() : null);
     }
 
+    // rebuilds the FlightLoad aggregate from storage
     private FlightLoad toDomain(FlightLoadJpaEntity entity) {
         FlightId flightId = new FlightId(
                 entity.getFlightNumber(),
@@ -88,6 +90,9 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
                 entity.isFinalised());
     }
 
+    //
+
+    // rebuilds a ULD booking and places it on the floor plan only if it was already positioned.
     private UldBooking toBookingDomain(UldBookingJpaEntity entity) {
         UldBooking booking = new UldBooking(
                 new UldCode(entity.getUldCode()),
