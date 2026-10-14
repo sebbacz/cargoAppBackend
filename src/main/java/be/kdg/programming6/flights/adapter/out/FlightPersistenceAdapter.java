@@ -7,7 +7,6 @@ import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -45,7 +44,6 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
     }
 
     @Override
-    @Transactional
     public void update(Flight flight) {
         FlightId fid = flight.id();
         UUID existingId = flights
@@ -57,7 +55,6 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
     }
 
     @Override
-    @Transactional
     public void delete(FlightId id) {
         flights.deleteByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
                 id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code());

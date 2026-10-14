@@ -21,7 +21,7 @@ class DefaultUpdateCargoPolicyUseCase implements UpdateCargoPolicyUseCase {
         this.cargoPolicyUpdatePort = cargoPolicyUpdatePort;
     }
 
-    // Adjusts the active cargo thresholds
+    // adjusts the active cargo thresholds
     // keep their current values and the change takes effect on the next load
     @Override
     @Transactional

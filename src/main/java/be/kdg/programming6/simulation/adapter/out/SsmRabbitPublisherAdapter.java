@@ -20,7 +20,7 @@ class SsmRabbitPublisherAdapter implements SsmPublisherPort {
 
     @Override
     public void publish(SsmRecord record) {
-        SsmAmqpPayload payload = new SsmAmqpPayload(
+        SsmAmqpMsg msg = new SsmAmqpMsg(
                 record.flightNumber(),
                 record.departureAirport(),
                 record.arrivalAirport(),
@@ -34,11 +34,11 @@ class SsmRabbitPublisherAdapter implements SsmPublisherPort {
         rabbitTemplate.convertAndSend(
                 SimulationRabbitTopology.EXCHANGE,
                 SimulationRabbitTopology.SSM_ROUTING_KEY,
-                payload
+                msg
         );
     }
 
-    private record SsmAmqpPayload(
+    private record SsmAmqpMsg(
             String flightNumber,
             String departureAirport,
             String arrivalAirport,

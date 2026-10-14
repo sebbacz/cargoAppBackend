@@ -17,7 +17,7 @@ class UldRabbitPublisherAdapter implements UldPublisherPort {
 
     @Override
     public void publish(UldRecord record) {
-        UldAmqpPayload payload = new UldAmqpPayload(
+        UldAmqpMsg msg= new UldAmqpMsg(
                 record.flightNumber(),
                 record.scheduledDepartureDate().toString(),
                 record.departureAirport(),
@@ -28,11 +28,11 @@ class UldRabbitPublisherAdapter implements UldPublisherPort {
         rabbitTemplate.convertAndSend(
                 SimulationRabbitTopology.EXCHANGE,
                 SimulationRabbitTopology.ULD_ROUTING_KEY,
-                payload
+                msg
         );
     }
 
-    private record UldAmqpPayload(
+    private record UldAmqpMsg(
             String flightNumber,
             String scheduledDepartureDate,
             String departureAirport,

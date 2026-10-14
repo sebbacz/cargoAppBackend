@@ -1,19 +1,22 @@
-package be.kdg.programming6.flights.adapter.in;
+package be.kdg.programming6.common;
 
 import java.time.*;
 
-class IataDateResolver {
+public class IataDateResolver {
 
+    // IATA telegrams carry only day of moth  this pins it to the nearest calendar date relative to when the telegram was read
     public LocalDate resolveDate(int dayOfMonth, OffsetDateTime readMoment) {
         LocalDate today = readMoment.withOffsetSameInstant(ZoneOffset.UTC).toLocalDate();
         LocalDate candidate = nearestDate(dayOfMonth, today);
         if (candidate == null) {
             throw new InvalidTelegramException(
-                    "Day %d does not exist in any candidate month".formatted(dayOfMonth));
+                    "day %d does not exist in any candidate month".formatted(dayOfMonth));
         }
         return candidate;
     }
 
+    // IATA times are 4digit local time with no date
+    // this picks the occurrence within 12 hours of the reading moment
     public OffsetDateTime resolveTime(int hhmm, LocalDate derivedDate, OffsetDateTime readMoment) {
         int hours = hhmm / 100;
         int minutes = hhmm % 100;
@@ -38,11 +41,12 @@ class IataDateResolver {
         }
         if (minDistance > 12 * 60) {
             throw new InvalidTelegramException(
-                    "Time %04d is more than 12 hours away from reading moment".formatted(hhmm));
+                    "time %04d is more than 12 hours away from reading moment".formatted(hhmm));
         }
         return nearest;
     }
 
+    // checks the same dayofmoth across the previous, current and next month and returns the one closest to today
     private LocalDate nearestDate(int day, LocalDate today) {
         YearMonth thisMonth = YearMonth.of(today.getYear(), today.getMonth());
         YearMonth prevMonth = thisMonth.minusMonths(1);
@@ -61,6 +65,7 @@ class IataDateResolver {
         return best;
     }
 
+    // returns null when the day does not exist in the given month  o skip invalid candidates
     private LocalDate safeDate(YearMonth ym, int day) {
         if (day < 1 || day > ym.lengthOfMonth()) return null;
         return ym.atDay(day);

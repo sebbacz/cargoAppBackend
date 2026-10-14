@@ -36,10 +36,12 @@ public class FlightLoad {
         this.finalised = false;
     }
 
+    // creates a new empty load for a flight that has just been scheduled
     public static FlightLoad create(FlightId flightId, AirportCode flightDestination, FloorPlan floorPlan) {
         return new FlightLoad(flightId, flightDestination, floorPlan);
     }
 
+    // reconstitutes a load from persisted state without triggering business rules or events
     public static FlightLoad restore(FlightId flightId, AirportCode flightDestination,
                                           FloorPlan floorPlan, List<UldBooking> bookings, boolean finalised) {
         FlightLoad load = new FlightLoad(flightId, flightDestination, floorPlan);
@@ -50,6 +52,7 @@ public class FlightLoad {
 
     // booking
 
+    // registers a ULD on this flight and rejected if already booked or load is finalised
     public void bookUld(UldCode code, Weight weight, AirportCode destination) {
         requireNotFinalised();
         if (isAlreadyBooked(code)) {
@@ -63,6 +66,7 @@ public class FlightLoad {
 
 
 
+    // places a booked ULD on a floor plan position ->>>only allowed while the loading window is open
     public void assignPosition(UldCode code, Position position, boolean isLoadingWindowOpen) {
         requireNotFinalised();
         if (!isLoadingWindowOpen) {
@@ -80,6 +84,7 @@ public class FlightLoad {
 
     //  load checks
 
+    // runs all load checks and returns the full report without changing any state
     public CheckReport checkLoad(List<LoadCheck> checks, CargoPolicy policy) {
         List<CheckResult> results = checks.stream()
                 .map(c -> c.check(this, floorPlan, flightDestination, policy))
@@ -88,6 +93,7 @@ public class FlightLoad {
     }
 
     //  warnings require explicit confirmation before finalisation
+    // locks the load for departure; hard failures always block, soft warnings require explicit planner sign-off
     public CheckReport declareFinal(List<LoadCheck> checks, CargoPolicy policy, boolean softWarningsConfirmed) {
         requireNotFinalised();
 
@@ -116,18 +122,22 @@ public class FlightLoad {
 
     // helpers
 
+    // guard used by every mutating operation — a finalised load is immutable
     private void requireNotFinalised() {
         if (finalised) throw new LoadAlreadyFinalisedException();
     }
 
+    // a ULD code uniquely identifies a container; duplicates on the same flight are not allowed
     private boolean isAlreadyBooked(UldCode code) {
         return bookings.stream().anyMatch(b -> b.uldCode().equals(code));
     }
 
+    // two ULDs cannot share the same floor-plan position
     private boolean isPositionOccupied(Position position) {
         return bookings.stream().filter(UldBooking::hasPosition).anyMatch(b -> b.position().equals(position));
     }
 
+    // throws if the ULD was never booked — callers must book before they can place
     private UldBooking findBooking(UldCode code) {
         return bookings.stream()
                 .filter(b -> b.uldCode().equals(code))

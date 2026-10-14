@@ -21,7 +21,8 @@ class FlightsApiAdapter implements FlightsApi {
         this.flightPolicyLoadPort = flightPolicyLoadPort;
     }
 
-    // refetch every call so admin changes take effect immediately without a restart
+    // answers whether the loading window is currently open for this flight
+    // always reads live policy so an admin change applies without a restart
     @Override
     public boolean isLoadingWindowOpen(FlightId flightId) {
         return flightLoadPort.findById(flightId)

@@ -7,11 +7,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class CargoRabbitTopology {
 
-    public static final String EXCHANGE  = "cargo.events";
-    public static final String CPM       = "cargo.cpm";
+    public static final String EXCHANGE = "cargo.events";
+    public static final String CPM = "cargo.cpm";
 
-    public static final String QUEUE              = "afo.cargo.uld";
-    private static final String ULD_ROUTING_KEY   = "cargo.uld";
+    public static final String QUEUE   = "afo.cargo.uld";
+    private static final String ULD_ROUTING_KEY  = "cargo.uld";
     private static final String DEAD_LETTER_EXCHANGE = "afo.cargo.uld.dlx";
     private static final String DEAD_LETTER_QUEUE = QUEUE + ".dlq";
 

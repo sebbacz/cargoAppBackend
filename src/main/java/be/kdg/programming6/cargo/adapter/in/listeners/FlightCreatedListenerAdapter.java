@@ -31,7 +31,7 @@ class FlightCreatedListenerAdapter {
     @EventListener
     void on(FlightCreatedEvent event) {
         if (cargoLoadPort.findByFlightId(event.flightId()).isPresent()) {
-            logger.warn("FlightLoad already exists for {}, skipping creation", event.flightId());
+            logger.warn("flight laod already exists for {}, skipping creation", event.flightId());
             return;
         }
         // B747-400F
