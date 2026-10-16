@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface FlightLoadPort {
     Optional<Flight> findById(FlightId id);
     boolean existsById(FlightId id);
+    List<Flight> findAll();
     List<Flight> findAllScheduledBefore(LocalDate cutoff);
 }

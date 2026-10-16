@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "flight", schema = "kdg_flights")
+@Table(name = "flight", schema = "afo_flights")
 class FlightJpaEntity {
 
     @Id
