@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "delay", schema = "kdg_flights")
+@Table(name = "delay", schema = "afo_flights")
 class DelayJpaEntity {
 
     @Id

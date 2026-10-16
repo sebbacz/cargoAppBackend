@@ -37,6 +37,13 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
     }
 
     @Override
+    public List<Flight> findAll() {
+        return flights.findAll().stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
     public List<Flight> findAllScheduledBefore(LocalDate cutoff) {
         return flights.findByScheduledDepartureDateBefore(cutoff).stream()
                 .map(this::toDomain)

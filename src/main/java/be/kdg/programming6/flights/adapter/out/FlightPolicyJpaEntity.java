@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "flight_policy", schema = "kdg_flights")
+@Table(name = "flight_policy", schema = "afo_flights")
 class FlightPolicyJpaEntity {
 
     @Id
@@ -34,6 +34,9 @@ class FlightPolicyJpaEntity {
         this.actualTimeToleranceSeconds = actualTimeToleranceSeconds;
         this.flightRetentionDays = flightRetentionDays;
     }
+
+
+
 
     int getId() { return id; }
     long getLoadingWindowOpeningSeconds() { return loadingWindowOpeningSeconds; }

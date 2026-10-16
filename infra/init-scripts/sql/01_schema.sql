@@ -1,9 +1,9 @@
-CREATE SCHEMA IF NOT EXISTS kdg_flights;
+CREATE SCHEMA IF NOT EXISTS afo_flights;
 CREATE SCHEMA IF NOT EXISTS afo_cargo;
 
 -- flights
 
-CREATE TABLE kdg_flights.flight (
+CREATE TABLE afo_flights.flight (
     id          UUID PRIMARY KEY,
     flight_number VARCHAR(10) NOT NULL,
     scheduled_departure_date DATE NOT NULL,
@@ -19,17 +19,17 @@ CREATE TABLE kdg_flights.flight (
     CONSTRAINT uq_flight UNIQUE (flight_number, scheduled_departure_date, departure_airport)
 );
 
-CREATE TABLE kdg_flights.delay (
+CREATE TABLE afo_flights.delay (
     id          UUID PRIMARY KEY,
     delay_id    UUID NOT NULL,
-    flight_id   UUID NOT NULL REFERENCES kdg_flights.flight (id) ON DELETE CASCADE,
+    flight_id   UUID NOT NULL REFERENCES afo_flights.flight (id) ON DELETE CASCADE,
     code        VARCHAR(10) NOT NULL,
     minutes     INT NOT NULL,
     description TEXT NOT NULL,
     type        VARCHAR(20) NOT NULL
 );
 
-CREATE TABLE kdg_flights.flight_policy (
+CREATE TABLE afo_flights.flight_policy (
     id                              INT PRIMARY KEY,
     loading_window_opening_seconds  BIGINT NOT NULL,
     loading_window_closing_seconds  BIGINT NOT NULL,
