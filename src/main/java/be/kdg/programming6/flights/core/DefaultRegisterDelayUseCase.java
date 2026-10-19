@@ -4,6 +4,7 @@ import be.kdg.programming6.flights.domain.Delay;
 import be.kdg.programming6.flights.domain.DelayId;
 import be.kdg.programming6.flights.domain.DelayType;
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.domain.exception.FlightNotFoundException;
 import be.kdg.programming6.flights.port.in.RegisterDelayCommand;
 import be.kdg.programming6.flights.port.in.RegisterDelayUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
@@ -31,7 +32,7 @@ class DefaultRegisterDelayUseCase implements RegisterDelayUseCase {
     @Transactional
     public DelayId register(RegisterDelayCommand command) {
         Flight flight = flightLoadPort.findById(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightNotFoundException(command.flightId()));
         Delay delay;
         if (command.type() == DelayType.DEPARTURE) {
             delay = flight.registerDepartureDelay(command.code(), command.minutes(), command.description());

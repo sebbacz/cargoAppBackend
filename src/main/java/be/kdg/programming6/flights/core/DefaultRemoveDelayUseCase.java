@@ -1,6 +1,7 @@
 package be.kdg.programming6.flights.core;
 
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.domain.exception.FlightNotFoundException;
 import be.kdg.programming6.flights.port.in.RemoveDelayCommand;
 import be.kdg.programming6.flights.port.in.RemoveDelayUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
@@ -27,7 +28,7 @@ class DefaultRemoveDelayUseCase implements RemoveDelayUseCase {
     @Transactional
     public void remove(RemoveDelayCommand command) {
         Flight flight = flightLoadPort.findById(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightNotFoundException(command.flightId()));
         flight.removeDelay(command.delayId());
         flightUpdatePorts.forEach(port -> port.update(flight));
     }

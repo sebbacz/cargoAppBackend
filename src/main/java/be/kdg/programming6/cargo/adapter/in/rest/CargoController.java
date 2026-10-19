@@ -3,11 +3,9 @@ package be.kdg.programming6.cargo.adapter.in.rest;
 import be.kdg.programming6.cargo.domain.Position;
 import be.kdg.programming6.cargo.domain.UldCode;
 import be.kdg.programming6.cargo.port.in.*;
-import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -17,18 +15,18 @@ import java.time.LocalDate;
 public class CargoController {
 
 
-    private final CargoLoadPort cargoLoadPort;
+    private final FlightLoadQuery flightLoadQuery;
     private final AssignPositionUseCase assignPositionUseCase;
     private final CheckLoadUseCase checkLoadUseCase;
     private final DeclareLoadFinalUseCase declareLoadFinalUseCase;
 
 
     public CargoController(
-            CargoLoadPort cargoLoadPort,
+            FlightLoadQuery flightLoadQuery,
             AssignPositionUseCase assignPositionUseCase,
             CheckLoadUseCase checkLoadUseCase,
             DeclareLoadFinalUseCase declareLoadFinalUseCase) {
-        this.cargoLoadPort = cargoLoadPort;
+        this.flightLoadQuery = flightLoadQuery;
         this.assignPositionUseCase = assignPositionUseCase;
         this.checkLoadUseCase = checkLoadUseCase;
         this.declareLoadFinalUseCase = declareLoadFinalUseCase;
@@ -36,14 +34,11 @@ public class CargoController {
 
     // returns the current flight load: all ULD bookings and their fllor positions
     @GetMapping
-    public ResponseEntity<FlightLoadResponse> getLoad(
+    public FlightLoadResponse getLoad(
             @PathVariable String flightNumber,
             @PathVariable LocalDate date,
             @PathVariable String departureAirport) {
-        return cargoLoadPort.findByFlightId(flightId(flightNumber, date, departureAirport))
-                .map(FlightLoadResponse::from)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return FlightLoadResponse.from(flightLoadQuery.getLoad(flightId(flightNumber, date, departureAirport)));
     }
 
     // places a ULD at a named floor  position

@@ -2,38 +2,22 @@ package be.kdg.programming6.flights.adapter.in;
 
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.flights.FlightsApi;
-import be.kdg.programming6.flights.domain.FlightPolicy;
-import be.kdg.programming6.flights.domain.LoadingWindow;
-import be.kdg.programming6.flights.port.out.FlightLoadPort;
-import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
+import be.kdg.programming6.flights.port.in.LoadingWindowQuery;
 import org.springframework.stereotype.Component;
 
-import java.time.OffsetDateTime;
-
+// flights owns the flight times and policy, so cargo asks here instead of keeping its own copy
 @Component
 class FlightsApiAdapter implements FlightsApi {
 
-    private final FlightLoadPort flightLoadPort;
-    private final FlightPolicyLoadPort flightPolicyLoadPort;
+    private final LoadingWindowQuery loadingWindowQuery;
 
-    FlightsApiAdapter(FlightLoadPort flightLoadPort, FlightPolicyLoadPort flightPolicyLoadPort) {
-        this.flightLoadPort = flightLoadPort;
-        this.flightPolicyLoadPort = flightPolicyLoadPort;
+    FlightsApiAdapter(LoadingWindowQuery loadingWindowQuery) {
+        this.loadingWindowQuery = loadingWindowQuery;
     }
 
-    // answers whether the loading window is currently open for this flight
-    // always reads live policy so an admin change applies without a restart
+    // a load planner may only change the load between STD minus the opening offset and ETD minus the closing offset
     @Override
     public boolean isLoadingWindowOpen(FlightId flightId) {
-        return flightLoadPort.findById(flightId)
-                .map(flight -> {
-                    FlightPolicy policy = flightPolicyLoadPort.get();
-                    LoadingWindow window = flight.computeLoadingWindow(
-                            policy.loadingWindowOpening(),
-                            policy.loadingWindowClosing()
-                    );
-                    return window.isOpen(OffsetDateTime.now());
-                })
-                .orElse(false);
+        return loadingWindowQuery.isLoadingWindowOpen(flightId);
     }
 }

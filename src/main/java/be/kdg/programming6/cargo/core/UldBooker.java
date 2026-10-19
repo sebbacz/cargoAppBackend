@@ -1,6 +1,7 @@
 package be.kdg.programming6.cargo.core;
 
 import be.kdg.programming6.cargo.domain.FlightLoad;
+import be.kdg.programming6.cargo.domain.exception.FlightLoadNotFoundException;
 import be.kdg.programming6.cargo.port.in.BookUldCommand;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
@@ -23,7 +24,7 @@ class UldBooker {
     @Transactional
     void book(BookUldCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightLoadNotFoundException(command.flightId()));
         load.bookUld(command.uldCode(), command.weight(), command.destination());
         cargoUpdatePorts.forEach(port -> port.update(load));
     }

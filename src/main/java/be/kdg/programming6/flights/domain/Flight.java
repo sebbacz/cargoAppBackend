@@ -9,6 +9,7 @@ import be.kdg.programming6.flights.domain.events.ActualDepartureRecordedEvent;
 import be.kdg.programming6.flights.domain.events.ETAChangedEvent;
 import be.kdg.programming6.flights.domain.events.ETDChangedEvent;
 import be.kdg.programming6.flights.domain.exception.ActualTimeToleranceExceededException;
+import be.kdg.programming6.flights.domain.exception.DelayNotFoundException;
 import be.kdg.programming6.flights.domain.exception.InvalidFlightStateException;
 import be.kdg.programming6.flights.domain.exception.LoadNotFinalisedException;
 
@@ -204,7 +205,7 @@ public class Flight {
         return allDelays().stream()
                 .filter(d -> d.id().equals(id))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Delay not found: " + id));
+                .orElseThrow(() -> new DelayNotFoundException(id));
     }
 
     private void fireETDAndETAChanged() {

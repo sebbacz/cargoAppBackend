@@ -1,6 +1,7 @@
 package be.kdg.programming6.flights.core;
 
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.domain.exception.FlightNotFoundException;
 import be.kdg.programming6.flights.port.in.ChangeDelayCommand;
 import be.kdg.programming6.flights.port.in.ChangeDelayUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
@@ -26,7 +27,7 @@ class DefaultChangeDelayUseCase implements ChangeDelayUseCase {
     @Transactional
     public void change(ChangeDelayCommand command) {
         Flight flight = flightLoadPort.findById(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightNotFoundException(command.flightId()));
         flight.changeDelay(command.delayId(), command.code(), command.minutes(), command.description());
         flightUpdatePorts.forEach(port -> port.update(flight));
     }

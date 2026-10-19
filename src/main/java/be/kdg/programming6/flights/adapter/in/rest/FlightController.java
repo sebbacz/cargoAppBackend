@@ -6,9 +6,7 @@ import be.kdg.programming6.flights.domain.DelayCode;
 import be.kdg.programming6.flights.domain.DelayId;
 import be.kdg.programming6.flights.domain.DelayType;
 import be.kdg.programming6.flights.port.in.*;
-import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -20,7 +18,7 @@ import java.util.UUID;
 @RequestMapping("/api/flights")
 public class FlightController {
 
-    private final FlightLoadPort flightLoadPort;
+    private final FlightQuery flightQuery;
     private final RegisterDelayUseCase registerDelayUseCase;
     private final ChangeDelayUseCase changeDelayUseCase;
     private final RemoveDelayUseCase removeDelayUseCase;
@@ -30,13 +28,13 @@ public class FlightController {
 
 
     public FlightController(
-            FlightLoadPort flightLoadPort,
+            FlightQuery flightQuery,
             RegisterDelayUseCase registerDelayUseCase,
             ChangeDelayUseCase changeDelayUseCase,
             RemoveDelayUseCase removeDelayUseCase,
             RecordActualDepartureUseCase recordActualDepartureUseCase,
             RecordActualArrivalUseCase recordActualArrivalUseCase) {
-        this.flightLoadPort = flightLoadPort;
+        this.flightQuery = flightQuery;
         this.registerDelayUseCase = registerDelayUseCase;
         this.changeDelayUseCase = changeDelayUseCase;
         this.removeDelayUseCase = removeDelayUseCase;
@@ -47,21 +45,18 @@ public class FlightController {
     // returns all flights known to the system regardless of state
     @GetMapping
     public List<FlightResponse> listFlights() {
-        return flightLoadPort.findAll().stream()
+        return flightQuery.listFlights().stream()
                 .map(FlightResponse::from)
                 .toList();
     }
 
     // looks up a single flight by its natural key (number + departure date + origin airport)
     @GetMapping("/{flightNumber}/{date}/{departureAirport}")
-    public ResponseEntity<FlightResponse> getFlight(
+    public FlightResponse getFlight(
             @PathVariable String flightNumber,
             @PathVariable LocalDate date,
             @PathVariable String departureAirport) {
-        return flightLoadPort.findById(flightId(flightNumber, date, departureAirport))
-                .map(FlightResponse::from)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return FlightResponse.from(flightQuery.getFlight(flightId(flightNumber, date, departureAirport)));
     }
 
     // registers a new departure or arrival delay against a flight and returns the generated delay id
