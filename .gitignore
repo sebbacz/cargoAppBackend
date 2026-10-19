@@ -1,5 +1,6 @@
 HELP.md
 target/
+
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -35,4 +36,16 @@ build/
 
 infrastructure/idp_mysql_data
 infrastructure/postgresql
-infrastructure/rabbitmqeventcatalog/
+infrastructure/rabbitmq
+eventcatalog/
+
+### Gradle ###
+.gradle/
+
+### Docker volumes (local data of docker compose) ###
+postgresql/
+rabbitmq/
+idp_mysql_data/
+
+### macOS ###
+.DS_Store

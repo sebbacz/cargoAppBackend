@@ -2,6 +2,7 @@ package be.kdg.programming6.flights.core;
 
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.domain.exception.FlightNotFoundException;
 import be.kdg.programming6.flights.port.in.MarkLoadFinalisedUseCase;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
@@ -27,7 +28,7 @@ class DefaultMarkLoadFinalisedUseCase implements MarkLoadFinalisedUseCase {
     @Transactional
     public void markFinalised(FlightId flightId) {
         Flight flight = flightLoadPort.findById(flightId)
-                .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + flightId));
+                .orElseThrow(() -> new FlightNotFoundException(flightId));
         flight.markLoadFinalised();
         flightUpdatePorts.forEach(port -> port.update(flight));
     }

@@ -1,6 +1,7 @@
 package be.kdg.programming6.flights.core;
 
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.domain.exception.FlightNotFoundException;
 import be.kdg.programming6.flights.domain.FlightPolicy;
 import be.kdg.programming6.flights.port.in.RecordActualDepartureCommand;
 import be.kdg.programming6.flights.port.in.RecordActualDepartureUseCase;
@@ -34,7 +35,7 @@ class DefaultRecordActualDepartureUseCase implements RecordActualDepartureUseCas
     public void recordDeparture(RecordActualDepartureCommand command) {
         FlightPolicy policy = flightPolicyLoadPort.get();
         Flight flight = flightLoadPort.findById(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("Flight not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightNotFoundException(command.flightId()));
         flight.recordActualDeparture(command.atd(), policy.actualTimeTolerance());
         flightUpdatePorts.forEach(port -> port.update(flight));
     }

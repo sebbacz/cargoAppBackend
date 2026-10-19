@@ -1,6 +1,6 @@
 package be.kdg.programming6.flights.adapter.in.rest;
 
-import be.kdg.programming6.flights.port.in.GetFlightPolicyUseCase;
+import be.kdg.programming6.flights.port.in.FlightPolicyQuery;
 import be.kdg.programming6.flights.port.in.UpdateFlightPolicyCommand;
 import be.kdg.programming6.flights.port.in.UpdateFlightPolicyUseCase;
 import org.springframework.web.bind.annotation.*;
@@ -11,19 +11,19 @@ import java.time.Duration;
 @RequestMapping("/api/admin/flight-policy")
 public class FlightPolicyController {
 
-    private final GetFlightPolicyUseCase getFlightPolicyUseCase;
+    private final FlightPolicyQuery flightPolicyQuery;
     private final UpdateFlightPolicyUseCase updateFlightPolicyUseCase;
 
-    public FlightPolicyController(GetFlightPolicyUseCase getFlightPolicyUseCase,
+    public FlightPolicyController(FlightPolicyQuery flightPolicyQuery,
                                    UpdateFlightPolicyUseCase updateFlightPolicyUseCase) {
-        this.getFlightPolicyUseCase = getFlightPolicyUseCase;
+        this.flightPolicyQuery = flightPolicyQuery;
         this.updateFlightPolicyUseCase = updateFlightPolicyUseCase;
     }
 
     // returns the active flight policy
     @GetMapping
     public FlightPolicyResponse get() {
-        return FlightPolicyResponse.from(getFlightPolicyUseCase.getFlightPolicy());
+        return FlightPolicyResponse.from(flightPolicyQuery.flightPolicy());
     }
 
 
@@ -40,6 +40,6 @@ public class FlightPolicyController {
                 request.actualTimeToleranceMinutes() != null
                         ? Duration.ofMinutes(request.actualTimeToleranceMinutes()) : null,
                 request.flightRetentionDays()));
-        return FlightPolicyResponse.from(getFlightPolicyUseCase.getFlightPolicy());
+        return FlightPolicyResponse.from(flightPolicyQuery.flightPolicy());
     }
 }

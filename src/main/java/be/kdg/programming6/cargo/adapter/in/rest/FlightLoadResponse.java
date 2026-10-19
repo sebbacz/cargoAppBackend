@@ -10,7 +10,8 @@ public record FlightLoadResponse(
         String departureAirport,
         String destination,
         boolean finalised,
-        List<UldBookingResponse> bookings) {
+        List<UldBookingResponse> bookings,
+        FloorPlanResponse floorPlan) {
 
     public static FlightLoadResponse from(FlightLoad load) {
         return new FlightLoadResponse(
@@ -19,6 +20,7 @@ public record FlightLoadResponse(
                 load.flightId().departureAirport().code(),
                 load.flightDestination().code(),
                 load.isFinalised(),
-                load.bookings().stream().map(UldBookingResponse::from).toList());
+                load.bookings().stream().map(UldBookingResponse::from).toList(),
+                FloorPlanResponse.from(load.floorPlan()));
     }
 }

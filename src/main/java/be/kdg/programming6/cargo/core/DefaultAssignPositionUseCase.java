@@ -1,6 +1,7 @@
 package be.kdg.programming6.cargo.core;
 
 import be.kdg.programming6.cargo.domain.FlightLoad;
+import be.kdg.programming6.cargo.domain.exception.FlightLoadNotFoundException;
 import be.kdg.programming6.cargo.port.in.AssignPositionCommand;
 import be.kdg.programming6.cargo.port.in.AssignPositionUseCase;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
@@ -32,7 +33,7 @@ class DefaultAssignPositionUseCase implements AssignPositionUseCase {
     @Transactional
     public void assign(AssignPositionCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightLoadNotFoundException(command.flightId()));
         boolean windowOpen = loadingWindowPort.isLoadingWindowOpen(command.flightId());
         load.assignPosition(command.uldCode(), command.position(), windowOpen);
         cargoUpdatePorts.forEach(port -> port.update(load));

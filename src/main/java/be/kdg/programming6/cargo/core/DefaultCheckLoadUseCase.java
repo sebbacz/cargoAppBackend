@@ -3,6 +3,7 @@ package be.kdg.programming6.cargo.core;
 import be.kdg.programming6.cargo.domain.CargoPolicy;
 import be.kdg.programming6.cargo.domain.CheckReport;
 import be.kdg.programming6.cargo.domain.FlightLoad;
+import be.kdg.programming6.cargo.domain.exception.FlightLoadNotFoundException;
 import be.kdg.programming6.cargo.domain.checks.LoadCheck;
 import be.kdg.programming6.cargo.port.in.CheckLoadUseCase;
 import be.kdg.programming6.cargo.port.out.CargoPolicyLoadPort;
@@ -34,7 +35,7 @@ class DefaultCheckLoadUseCase implements CheckLoadUseCase {
     @Transactional(readOnly = true)
     public CheckReport check(FlightId flightId) {
         FlightLoad load = cargoLoadPort.findByFlightId(flightId)
-                .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + flightId));
+                .orElseThrow(() -> new FlightLoadNotFoundException(flightId));
         CargoPolicy policy = cargoPolicyLoadPort.getCargoPolicy();
         return load.checkLoad(loadChecks, policy);
     }

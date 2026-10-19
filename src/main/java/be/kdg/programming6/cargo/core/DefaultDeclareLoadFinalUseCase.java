@@ -3,6 +3,7 @@ package be.kdg.programming6.cargo.core;
 import be.kdg.programming6.cargo.domain.CargoPolicy;
 import be.kdg.programming6.cargo.domain.CheckReport;
 import be.kdg.programming6.cargo.domain.FlightLoad;
+import be.kdg.programming6.cargo.domain.exception.FlightLoadNotFoundException;
 import be.kdg.programming6.cargo.domain.checks.LoadCheck;
 import be.kdg.programming6.cargo.port.in.DeclareLoadFinalCommand;
 import be.kdg.programming6.cargo.port.in.DeclareLoadFinalUseCase;
@@ -38,7 +39,7 @@ class DefaultDeclareLoadFinalUseCase implements DeclareLoadFinalUseCase {
     @Transactional
     public CheckReport declareFinal(DeclareLoadFinalCommand command) {
         FlightLoad load = cargoLoadPort.findByFlightId(command.flightId())
-                .orElseThrow(() -> new IllegalArgumentException("FlightLoad not found: " + command.flightId()));
+                .orElseThrow(() -> new FlightLoadNotFoundException(command.flightId()));
         CargoPolicy policy = cargoPolicyLoadPort.getCargoPolicy();
         CheckReport report = load.declareFinal(loadChecks, policy, command.softWarningsConfirmed());
         cargoUpdatePorts.forEach(port -> port.update(load));

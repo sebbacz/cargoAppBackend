@@ -27,6 +27,7 @@ public class Delay {
     private void applyChange(DelayCode code, int minutes, String description) {
         Objects.requireNonNull(code, "Delay code must not be null");
         Objects.requireNonNull(description, "Description must not be null");
+        if (description.isBlank()) throw new IllegalArgumentException("Description must not be blank");
         if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
             throw new IllegalArgumentException(
                 "Delay minutes must be between %d and %d, was %d".formatted(MIN_MINUTES, MAX_MINUTES, minutes));
