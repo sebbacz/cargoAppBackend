@@ -33,6 +33,10 @@ build/
 ### VS Code ###
 .vscode/
 
+out/
+.idea/
+*.iml
+
 
 infrastructure/idp_mysql_data
 infrastructure/postgresql
@@ -49,3 +53,6 @@ idp_mysql_data/
 
 ### macOS ###
 .DS_Store
+
+### IntelliJ HTTP  ###
+http-client.private.env.json
