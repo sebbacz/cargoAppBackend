@@ -2,7 +2,7 @@ package be.kdg.programming6.cargo.adapter.in.listeners;
 
 record UldMessage(
         String flightNumber,
-        String scheduledDepartureDate,
+        int dayOfMonth,
         String departureAirport,
         String uldCode,
         double weightKg,

@@ -54,12 +54,30 @@ class FlightLoadJpaEntity {
         this.bookings.addAll(bookings);
     }
 
-    UUID getId() { return id; }
-    String getFlightNumber() { return flightNumber; }
-    LocalDate getScheduledDepartureDate() { return scheduledDepartureDate; }
-    String getDepartureAirport() { return departureAirport; }
-    String getFlightDestination() { return flightDestination; }
-    String getAircraftType() { return aircraftType; }
-    boolean isFinalised() { return finalised; }
-    List<UldBookingJpaEntity> getBookings() { return bookings; }
+
+    public UUID getId() {
+        return id;
+    }
+
+    String getFlightNumber() {
+        return flightNumber;
+    }
+    LocalDate getScheduledDepartureDate() {
+        return scheduledDepartureDate;
+    }
+    String getDepartureAirport() {
+        return departureAirport;
+    }
+    String getFlightDestination() {
+        return flightDestination;
+    }
+    String getAircraftType() {
+        return aircraftType;
+    }
+    boolean isFinalised() {
+        return finalised;
+    }
+    List<UldBookingJpaEntity> getBookings() {
+        return bookings;
+    }
 }

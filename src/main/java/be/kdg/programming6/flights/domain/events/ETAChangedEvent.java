@@ -5,6 +5,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 public record ETAChangedEvent(
@@ -18,6 +19,6 @@ public record ETAChangedEvent(
 
     public ETAChangedEvent(FlightId flightId, String aircraftRegistration,
                            AirportCode arrivalAirport, OffsetDateTime newETA) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, aircraftRegistration, arrivalAirport, newETA);
+        this(OffsetDateTime.now(ZoneOffset.UTC), UUID.randomUUID(), flightId, aircraftRegistration, arrivalAirport, newETA);
     }
 }

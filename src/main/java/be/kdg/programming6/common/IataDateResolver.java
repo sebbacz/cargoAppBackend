@@ -4,70 +4,45 @@ import java.time.*;
 
 public class IataDateResolver {
 
-    // IATA telegrams carry only day of moth  this pins it to the nearest calendar date relative to when the telegram was read
-    public LocalDate resolveDate(int dayOfMonth, OffsetDateTime readMoment) {
+    // IATA telegrams only carry the day of the month: pick the nearest matching date to the reading moment
+    public LocalDate resolveDate(int day, OffsetDateTime readMoment) {
         LocalDate today = readMoment.withOffsetSameInstant(ZoneOffset.UTC).toLocalDate();
-        LocalDate candidate = nearestDate(dayOfMonth, today);
-        if (candidate == null) {
-            throw new InvalidTelegramException(
-                    "day %d does not exist in any candidate month".formatted(dayOfMonth));
+
+        YearMonth best = null;
+        long bestDist = Long.MAX_VALUE;
+        for (int i = -1; i <= 1; i++) {
+            YearMonth month = YearMonth.from(today).plusMonths(i);
+            long dist = Math.abs(month.atDay(1).plusDays(day - 1).toEpochDay() - today.toEpochDay());
+            if (dist <= bestDist) { // <= : on a tie the later (future) month wins
+                bestDist = dist;
+                best = month;
+            }
         }
-        return candidate;
+
+        if (day < 1 || day > best.lengthOfMonth()) {
+            throw new InvalidTelegramException("day %d does not exist in the nearest month".formatted(day));
+        }
+        return best.atDay(day);
     }
 
-    // IATA times are 4digit local time with no date
-    // this picks the occurrence within 12 hours of the reading moment
-    public OffsetDateTime resolveTime(int hhmm, LocalDate derivedDate, OffsetDateTime readMoment) {
-        int hours = hhmm / 100;
-        int minutes = hhmm % 100;
-        LocalTime localTime = LocalTime.of(hours, minutes);
-
-        OffsetDateTime base = OffsetDateTime.of(derivedDate, localTime, ZoneOffset.UTC);
-
-        OffsetDateTime[] candidates = {
-                base.minusDays(1),
-                base,
-                base.plusDays(1)
-        };
+    // IATA times are HHMM in UTC without a date: pick the occurrence within 12 hours of the reading moment
+    public OffsetDateTime resolveTime(int hhmm, LocalDate date, OffsetDateTime readMoment) {
+        OffsetDateTime base = OffsetDateTime.of(date, LocalTime.of(hhmm / 100, hhmm % 100), ZoneOffset.UTC);
 
         OffsetDateTime nearest = null;
-        long minDistance = Long.MAX_VALUE;
-        for (OffsetDateTime c : candidates) {
-            long distance = Math.abs(Duration.between(readMoment, c).toMinutes());
-            if (distance < minDistance || (distance == minDistance && c.isAfter(nearest))) {
-                minDistance = distance;
-                nearest = c;
+        long minDist = Long.MAX_VALUE;
+        for (int i = -1; i <= 1; i++) {
+            OffsetDateTime candidate = base.plusDays(i);
+            long dist = Math.abs(Duration.between(readMoment, candidate).toMinutes());
+            if (dist <= minDist) { // <= : on a tie the later one wins
+                minDist = dist;
+                nearest = candidate;
             }
         }
-        if (minDistance > 12 * 60) {
-            throw new InvalidTelegramException(
-                    "time %04d is more than 12 hours away from reading moment".formatted(hhmm));
+
+        if (minDist > 12 * 60) {
+            throw new InvalidTelegramException("time %04d is more than 12 hours away from reading moment".formatted(hhmm));
         }
         return nearest;
-    }
-
-    // checks the same dayofmoth across the previous, current and next month and returns the one closest to today
-    private LocalDate nearestDate(int day, LocalDate today) {
-        YearMonth thisMonth = YearMonth.of(today.getYear(), today.getMonth());
-        YearMonth prevMonth = thisMonth.minusMonths(1);
-        YearMonth nextMonth = thisMonth.plusMonths(1);
-
-        LocalDate best = null;
-        long bestDist = Long.MAX_VALUE;
-        for (LocalDate d : new LocalDate[]{safeDate(prevMonth, day), safeDate(thisMonth, day), safeDate(nextMonth, day)}) {
-            if (d == null) continue;
-            long dist = Math.abs(today.toEpochDay() - d.toEpochDay());
-            if (dist < bestDist || (dist == bestDist && d.isAfter(today))) {
-                bestDist = dist;
-                best = d;
-            }
-        }
-        return best;
-    }
-
-    // returns null when the day does not exist in the given month  o skip invalid candidates
-    private LocalDate safeDate(YearMonth ym, int day) {
-        if (day < 1 || day > ym.lengthOfMonth()) return null;
-        return ym.atDay(day);
     }
 }

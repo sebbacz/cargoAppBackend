@@ -11,15 +11,15 @@ class UldRabbitPublisherAdapter implements UldPublisherPort {
 
     private final RabbitTemplate rabbitTemplate;
 
-    UldRabbitPublisherAdapter(RabbitTemplate rabbitTemplate) {
-        this.rabbitTemplate = rabbitTemplate;
+    UldRabbitPublisherAdapter(RabbitTemplate simulationRabbitTemplate) {
+        this.rabbitTemplate = simulationRabbitTemplate;
     }
 
     @Override
     public void publish(UldRecord record) {
-        UldAmqpMsg msg= new UldAmqpMsg(
+        UldMessage msg= new UldMessage(
                 record.flightNumber(),
-                record.scheduledDepartureDate().toString(),
+                record.scheduledDepartureDate().getDayOfMonth(),
                 record.departureAirport(),
                 record.uldCode(),
                 record.weightKg(),
@@ -32,9 +32,9 @@ class UldRabbitPublisherAdapter implements UldPublisherPort {
         );
     }
 
-    private record UldAmqpMsg(
+    private record UldMessage(
             String flightNumber,
-            String scheduledDepartureDate,
+            int dayOfMonth,
             String departureAirport,
             String uldCode,
             double weightKg,

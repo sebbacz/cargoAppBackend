@@ -18,7 +18,7 @@ class UldBooker {
 
     UldBooker(CargoLoadPort cargoLoadPort, List<CargoUpdatePort> cargoUpdatePorts) {
         this.cargoLoadPort = cargoLoadPort;
-        this.cargoUpdatePorts = cargoUpdatePorts;
+        this.cargoUpdatePorts = List.copyOf(cargoUpdatePorts);
     }
 
     @Transactional

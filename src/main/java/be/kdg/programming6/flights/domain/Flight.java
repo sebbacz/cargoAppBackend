@@ -9,6 +9,7 @@ import be.kdg.programming6.flights.domain.events.ActualDepartureRecordedEvent;
 import be.kdg.programming6.flights.domain.events.ETAChangedEvent;
 import be.kdg.programming6.flights.domain.events.ETDChangedEvent;
 import be.kdg.programming6.flights.domain.exception.ActualTimeToleranceExceededException;
+import be.kdg.programming6.flights.domain.exception.ArrivalBeforeDepartureException;
 import be.kdg.programming6.flights.domain.exception.DelayNotFoundException;
 import be.kdg.programming6.flights.domain.exception.InvalidFlightStateException;
 import be.kdg.programming6.flights.domain.exception.LoadNotFinalisedException;
@@ -132,11 +133,11 @@ public class Flight {
         domainEvents.add(new ActualDepartureRecordedEvent(id, aircraftRegistration, atd));
     }
 
-    // ATA cannot exceed ETA by more than the configured tolerance — planner must register a delay first if it does
+    // ATA cannot exceed ETA by more than the configured toleranceso planner must register a delay first if it does
     public void recordActualArrival(OffsetDateTime ata, Duration tolerance) {
         requireState(FlightState.DEPARTED, "record the actual arrival");
         if (ata.isBefore(this.atd)) {
-            throw new IllegalArgumentException("Arrival time cannot be before departure time");
+            throw new ArrivalBeforeDepartureException();
         }
         validateActualTime(ata, calculateETA(), tolerance, "arrival");
         this.ata = ata;
@@ -152,7 +153,7 @@ public class Flight {
         this.loadFinalised = true;
     }
 
-    // computed values
+    // calculated vlauess
 
     // ETD = STD + cumulative departure delay minutes
     public OffsetDateTime calculateETD() {
@@ -168,7 +169,7 @@ public class Flight {
     }
 
     // window opens relative to STD and closes relative to ETD so departure delays push the deadline forward
-    public LoadingWindow computeLoadingWindow(Duration openingOffset, Duration closingOffset) {
+    public LoadingWindow calculateLoadingWindow(Duration openingOffset, Duration closingOffset) {
         return new LoadingWindow(std.minus(openingOffset), calculateETD().minus(closingOffset));
     }
 

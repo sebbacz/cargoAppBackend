@@ -6,17 +6,17 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
 @Component
-class LoadDeclaredFinalListenerAdapter {
+class CargoEventListenerAdapter {
 
     private final MarkLoadFinalisedUseCase markLoadFinalisedUseCase;
 
-    LoadDeclaredFinalListenerAdapter(MarkLoadFinalisedUseCase markLoadFinalisedUseCase) {
+    CargoEventListenerAdapter(MarkLoadFinalisedUseCase markLoadFinalisedUseCase) {
         this.markLoadFinalisedUseCase = markLoadFinalisedUseCase;
     }
 
     // runs after cargo so until then a departure is refused with a clear reason, as the spec allows
     @ApplicationModuleListener
-    void on(LoadDeclaredFinalEvent event) {
+    void handleLoadDeclaredFinalEvent(LoadDeclaredFinalEvent event) {
         markLoadFinalisedUseCase.markFinalised(event.flightId());
     }
 }
