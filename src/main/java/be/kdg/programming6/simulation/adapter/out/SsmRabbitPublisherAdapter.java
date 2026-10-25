@@ -6,47 +6,18 @@ import be.kdg.programming6.simulation.port.out.SsmPublisherPort;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
-import java.time.DayOfWeek;
-import java.util.List;
-
 @Component
 class SsmRabbitPublisherAdapter implements SsmPublisherPort {
 
     private final RabbitTemplate rabbitTemplate;
 
-    SsmRabbitPublisherAdapter(RabbitTemplate rabbitTemplate) {
-        this.rabbitTemplate = rabbitTemplate;
+    SsmRabbitPublisherAdapter(RabbitTemplate simulationRabbitTemplate) {
+        this.rabbitTemplate = simulationRabbitTemplate;
     }
+
 
     @Override
     public void publish(SsmRecord record) {
-        SsmAmqpMsg msg = new SsmAmqpMsg(
-                record.flightNumber(),
-                record.departureAirport(),
-                record.arrivalAirport(),
-                record.periodStart().toString(),
-                record.periodEnd().toString(),
-                record.operatingDays().stream().map(DayOfWeek::name).sorted().toList(),
-                record.scheduledDepartureTime().toString(),
-                record.scheduledArrivalTime().toString(),
-                record.aircraftRegistration()
-        );
-        rabbitTemplate.convertAndSend(
-                SimulationRabbitTopology.EXCHANGE,
-                SimulationRabbitTopology.SSM_ROUTING_KEY,
-                msg
-        );
+        rabbitTemplate.convertAndSend(SimulationRabbitTopology.EXCHANGE, SimulationRabbitTopology.SSM_ROUTING_KEY, record);
     }
-
-    private record SsmAmqpMsg(
-            String flightNumber,
-            String departureAirport,
-            String arrivalAirport,
-            String periodStart,
-            String periodEnd,
-            List<String> operatingDays,
-            String scheduledDepartureTime,
-            String scheduledArrivalTime,
-            String aircraftRegistration
-    ) {}
 }

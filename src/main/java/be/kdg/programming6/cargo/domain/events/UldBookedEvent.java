@@ -7,6 +7,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 public record UldBookedEvent(
@@ -19,6 +20,6 @@ public record UldBookedEvent(
 ) implements DomainEvent {
 
     public UldBookedEvent(FlightId flightId, UldCode uldCode, Weight weight, AirportCode destination) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, uldCode, weight, destination);
+        this(OffsetDateTime.now(ZoneOffset.UTC), UUID.randomUUID(), flightId, uldCode, weight, destination);
     }
 }

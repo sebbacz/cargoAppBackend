@@ -1,7 +1,9 @@
-package be.kdg.programming6.config;
+package be.kdg.programming6.flights.adapter.config;
 
+import be.kdg.programming6.common.KeycloakRealmRoleConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -9,28 +11,23 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-class SecurityConfiguration {
+class FlightsSecurityConfiguration {
 
-    static final String FLIGHT_PLANNER = "flight_planner";
-    static final String LOAD_PLANNER = "load_planner";
-    static final String ADMIN = "admin";
-
-    private static final String LOAD = "/api/flights/*/*/*/load";
+    private static final String FLIGHT_PLANNER = "flight_planner";
+    private static final String LOAD_PLANNER = "load_planner";
+    private static final String ADMIN = "admin";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Order(2)
+    SecurityFilterChain flightsSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
+                .securityMatcher("/api/flights/**", "/api/admin/flight-policy/**")
                 .authorizeHttpRequests(requests -> requests
-                        // only the admin reads and changes the policy settings
-                        .requestMatchers("/api/admin/**").hasRole(ADMIN)
-                        // everyone in operations may look at the load, checking and changing it is load planning
-                        .requestMatchers(HttpMethod.GET, LOAD).hasAnyRole(FLIGHT_PLANNER, LOAD_PLANNER, ADMIN)
-                        .requestMatchers(LOAD + "/**").hasRole(LOAD_PLANNER)
+                        // only the admin reads and changes the flight policy
+                        .requestMatchers("/api/admin/flight-policy/**").hasRole(ADMIN)
                         // everyone in operations may look at flights, delays and actual times are flight planning
                         .requestMatchers(HttpMethod.GET, "/api/flights/**").hasAnyRole(FLIGHT_PLANNER, LOAD_PLANNER, ADMIN)
-                        .requestMatchers("/api/flights/**").hasRole(FLIGHT_PLANNER)
-                        // a user is a flight planner, a load planner or an admin, nobody else gets in
-                        .anyRequest().hasAnyRole(FLIGHT_PLANNER, LOAD_PLANNER, ADMIN))
+                        .anyRequest().hasRole(FLIGHT_PLANNER))
                 .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(keycloakAuthentication())))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())

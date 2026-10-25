@@ -49,10 +49,22 @@ class UldBookingJpaEntity {
 
 
 
-    FlightLoadJpaEntity getFlightLoad() { return flightLoad; }
-    String getUldCode() { return uldCode; }
-    BigDecimal getWeightValue() { return weightValue; }
-    String getWeightUnit() { return weightUnit; }
-    String getDestination() { return destination; }
-    String getPosition() { return position; }
+    FlightLoadJpaEntity getFlightLoad() {
+        return flightLoad;
+    }
+    String getUldCode() {
+        return uldCode;
+    }
+    BigDecimal getWeightValue() {
+        return weightValue;
+    }
+    String getWeightUnit() {
+        return weightUnit;
+    }
+    String getDestination() {
+        return destination;
+    }
+    String getPosition() {
+        return position;
+    }
 }

@@ -6,6 +6,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 public record PositionAssignedEvent(
@@ -17,6 +18,6 @@ public record PositionAssignedEvent(
 ) implements DomainEvent {
 
     public PositionAssignedEvent(FlightId flightId, UldCode uldCode, Position position) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, uldCode, position);
+        this(OffsetDateTime.now(ZoneOffset.UTC), UUID.randomUUID(), flightId, uldCode, position);
     }
 }
