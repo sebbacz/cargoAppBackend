@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// flight planner registers a departure or arrival delay (1–720 min, IATA code + description)
+// flight planner registers a departure or arrival delay (1–720 min, IATA code + desc
 // a departure delay shifts both ETD and ETA and sends MVT-ED + MVT-EA
 // an arrival delay shifts only ETA and sends MVT-EA
 @Service
@@ -25,7 +25,7 @@ class DefaultRegisterDelayUseCase implements RegisterDelayUseCase {
 
     DefaultRegisterDelayUseCase(FlightLoadPort flightLoadPort, List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Override

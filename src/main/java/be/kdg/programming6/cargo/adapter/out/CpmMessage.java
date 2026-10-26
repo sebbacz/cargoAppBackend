@@ -1,5 +1,7 @@
 package be.kdg.programming6.cargo.adapter.out;
 
+import be.kdg.programming6.common.events.LoadDeclaredFinalEvent;
+
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -15,4 +17,23 @@ record CpmMessage(
         List<PlacedUld> placements
 ) {
     record PlacedUld(String uldCode, String position, double weightKg, String destination) {}
+
+    // the id and moment come from the event, so event keeps the same message id
+    static CpmMessage from(LoadDeclaredFinalEvent event) {
+        List<PlacedUld> placements = event.placedUlds().stream()
+                .map(uld -> new PlacedUld(
+                        uld.uldCode(),
+                        uld.positionCode(),
+                        uld.weightKg().doubleValue(),
+                        uld.destination().code()))
+                .toList();
+        return new CpmMessage(
+                event.eventUUID(),
+                event.eventPit(),
+                "1.0",
+                event.flightId().flightNumber(),
+                event.flightId().scheduledDepartureDate(),
+                event.flightId().departureAirport().code(),
+                placements);
+    }
 }

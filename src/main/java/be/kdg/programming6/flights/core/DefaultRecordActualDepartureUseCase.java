@@ -27,7 +27,7 @@ class DefaultRecordActualDepartureUseCase implements RecordActualDepartureUseCas
                                         List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
         this.flightPolicyLoadPort = flightPolicyLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Override

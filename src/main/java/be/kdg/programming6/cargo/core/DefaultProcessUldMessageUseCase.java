@@ -8,8 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-// Accepts an incoming ULD booking from the cargo system and records it on the flight
-// duplicate bookings for the same ULD on the same flight are silently discarded
+// accepts an incoming ULD booking from the cargo system and records it on the flight
+// duplicate bookings for the same ULD on the same flight
 @Service
 class DefaultProcessUldMessageUseCase implements ProcessUldMessageUseCase {
 

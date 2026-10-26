@@ -3,31 +3,33 @@ CREATE SCHEMA IF NOT EXISTS afo_cargo;
 
 -- flights
 
-CREATE TABLE afo_flights.flight (
-    id          UUID PRIMARY KEY,
-    flight_number VARCHAR(10) NOT NULL,
+-- every change is one event row
+
+CREATE TABLE afo_flights.flight_event (
+    event_id                 UUID PRIMARY KEY,
+    flight_number            VARCHAR(10) NOT NULL,
     scheduled_departure_date DATE NOT NULL,
-    departure_airport VARCHAR(3) NOT NULL,
-    std         TIMESTAMPTZ NOT NULL,
-    sta         TIMESTAMPTZ NOT NULL,
-    arrival_airport VARCHAR(3) NOT NULL,
-    aircraft_registration VARCHAR(20) NOT NULL,
-    state       VARCHAR(20) NOT NULL,
-    atd         TIMESTAMPTZ,
-    ata         TIMESTAMPTZ,
-    load_finalised BOOLEAN NOT NULL DEFAULT FALSE,
-    CONSTRAINT uq_flight UNIQUE (flight_number, scheduled_departure_date, departure_airport)
+    departure_airport        VARCHAR(3) NOT NULL,
+    type                     VARCHAR(30) NOT NULL,
+    point_in_time            TIMESTAMPTZ NOT NULL,
+    aircraft_registration    VARCHAR(20) NOT NULL,
+    arrival_airport          VARCHAR(3) NOT NULL,
+    std                      TIMESTAMPTZ,
+    sta                      TIMESTAMPTZ,
+    delay_id                 UUID,
+    delay_type               VARCHAR(20),
+    delay_code               VARCHAR(10),
+    delay_minutes            INT,
+    delay_description        TEXT,
+    event_time               TIMESTAMPTZ
 );
 
-CREATE TABLE afo_flights.delay (
-    id          UUID PRIMARY KEY,
-    delay_id    UUID NOT NULL,
-    flight_id   UUID NOT NULL REFERENCES afo_flights.flight (id) ON DELETE CASCADE,
-    code        VARCHAR(10) NOT NULL,
-    minutes     INT NOT NULL,
-    description TEXT NOT NULL,
-    type        VARCHAR(20) NOT NULL
-);
+CREATE INDEX flight_event_by_flight
+    ON afo_flights.flight_event (flight_number, scheduled_departure_date, departure_airport, point_in_time);
+
+-- one flight per number, date and airport
+CREATE UNIQUE INDEX flight_event_one_created_per_flight
+    ON afo_flights.flight_event (flight_number, scheduled_departure_date, departure_airport) WHERE type = 'CREATED';
 
 CREATE TABLE afo_flights.flight_policy (
     id                              INT PRIMARY KEY,

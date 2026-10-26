@@ -25,8 +25,7 @@ public class CargoPolicyController {
         return CargoPolicyResponse.from(cargoPolicyQuery.cargoPolicy());
     }
 
-    // partially updates cargo policy
-    // skipped fields keep their current values.
+    // updates cargo policy
     @PatchMapping
     public CargoPolicyResponse update(@RequestBody CargoPolicyPatchRequest request) {
         updateCargoPolicyUseCase.updateCargoPolicy(new UpdateCargoPolicyCommand(

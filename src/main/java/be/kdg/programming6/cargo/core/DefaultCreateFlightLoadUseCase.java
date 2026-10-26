@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 // creates the matching FlightLoad so cargo is ready to receive ulds
-// a redelivered FlightCreated event finds the load already there and does nothing
 @Service
 class DefaultCreateFlightLoadUseCase implements CreateFlightLoadUseCase {
 
@@ -25,7 +24,7 @@ class DefaultCreateFlightLoadUseCase implements CreateFlightLoadUseCase {
 
     DefaultCreateFlightLoadUseCase(CargoLoadPort cargoLoadPort, List<CargoUpdatePort> cargoUpdatePorts) {
         this.cargoLoadPort = cargoLoadPort;
-        this.cargoUpdatePorts = cargoUpdatePorts;
+        this.cargoUpdatePorts = List.copyOf(cargoUpdatePorts);
     }
 
     @Override

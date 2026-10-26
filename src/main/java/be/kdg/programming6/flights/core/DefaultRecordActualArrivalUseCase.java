@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// flight planner records the ATA once the aircraft has landed;
+// flight planner records the ATA once the aircraft has landed
 // the flight moves to LANDED and partners receive MVT AA
 @Service
 class DefaultRecordActualArrivalUseCase implements RecordActualArrivalUseCase {
@@ -27,7 +27,7 @@ class DefaultRecordActualArrivalUseCase implements RecordActualArrivalUseCase {
                                       List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
         this.flightPolicyLoadPort = flightPolicyLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Override

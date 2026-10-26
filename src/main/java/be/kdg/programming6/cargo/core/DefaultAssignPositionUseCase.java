@@ -25,7 +25,7 @@ class DefaultAssignPositionUseCase implements AssignPositionUseCase {
                                   List<CargoUpdatePort> cargoUpdatePorts) {
         this.cargoLoadPort = cargoLoadPort;
         this.loadingWindowPort = loadingWindowPort;
-        this.cargoUpdatePorts = cargoUpdatePorts;
+        this.cargoUpdatePorts = List.copyOf(cargoUpdatePorts);
     }
 
     // place booked ULD onto a floor plan position on the aircraft, only permitted while the loading window before estimated departure is open

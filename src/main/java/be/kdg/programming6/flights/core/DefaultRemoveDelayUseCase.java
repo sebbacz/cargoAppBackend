@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 // flight planner removes a delay
-// removing the last departure delay resets ETD to STD and re-announces via MVT-ED + MVT-EA
+// removing the last departure delay resets ETD to STD and re annotntatrs via MVT-ED + MVT-EA
 @Service
 class DefaultRemoveDelayUseCase implements RemoveDelayUseCase {
 
@@ -21,7 +21,7 @@ class DefaultRemoveDelayUseCase implements RemoveDelayUseCase {
 
     DefaultRemoveDelayUseCase(FlightLoadPort flightLoadPort, List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Override
