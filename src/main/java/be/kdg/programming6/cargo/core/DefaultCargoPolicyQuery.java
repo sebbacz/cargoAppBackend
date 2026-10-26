@@ -16,7 +16,7 @@ class DefaultCargoPolicyQuery implements CargoPolicyQuery {
         this.cargoPolicyLoadPort = cargoPolicyLoadPort;
     }
 
-    // Returns the thresholds currently governing cargo load checks and finalisation decisions
+    // returns the thresholds currently governing cargo load checks and finalisation decisions
     @Override
     @Transactional(readOnly = true)
     public CargoPolicy cargoPolicy() {

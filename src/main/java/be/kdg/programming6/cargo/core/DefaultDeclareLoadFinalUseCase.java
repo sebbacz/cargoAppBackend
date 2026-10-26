@@ -31,10 +31,10 @@ class DefaultDeclareLoadFinalUseCase implements DeclareLoadFinalUseCase {
         this.cargoLoadPort = cargoLoadPort;
         this.cargoPolicyLoadPort = cargoPolicyLoadPort;
         this.loadChecks = loadChecks;
-        this.cargoUpdatePorts = cargoUpdatePorts;
+        this.cargoUpdatePorts = List.copyOf(cargoUpdatePorts);
     }
 
-    // Locks the cargo for departure critical safety violations block finalisation entirely
+    // locks the cargo for departure critical safety violations block finalisation
     @Override
     @Transactional
     public CheckReport declareFinal(DeclareLoadFinalCommand command) {

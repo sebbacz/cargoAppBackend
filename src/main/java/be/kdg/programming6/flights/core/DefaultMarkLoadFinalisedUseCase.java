@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-// reacts to LoadDeclaredFinal from the cargo bounded context
+
 // marks the flight so the departure can be recorded
 @Service
 class DefaultMarkLoadFinalisedUseCase implements MarkLoadFinalisedUseCase {
@@ -21,7 +21,7 @@ class DefaultMarkLoadFinalisedUseCase implements MarkLoadFinalisedUseCase {
 
     DefaultMarkLoadFinalisedUseCase(FlightLoadPort flightLoadPort, List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Override
