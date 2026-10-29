@@ -22,17 +22,17 @@ class FlightPolicyJpaEntity {
     private long actualTimeToleranceSeconds;
 
     @Column(nullable = false)
-    private int flightRetentionDays;
+    private long retentionSeconds;
 
     protected FlightPolicyJpaEntity() {}
 
     FlightPolicyJpaEntity(int id, long loadingWindowOpeningSeconds, long loadingWindowClosingSeconds,
-                          long actualTimeToleranceSeconds, int flightRetentionDays) {
+                          long actualTimeToleranceSeconds, long retentionSeconds) {
         this.id = id;
         this.loadingWindowOpeningSeconds = loadingWindowOpeningSeconds;
         this.loadingWindowClosingSeconds = loadingWindowClosingSeconds;
         this.actualTimeToleranceSeconds = actualTimeToleranceSeconds;
-        this.flightRetentionDays = flightRetentionDays;
+        this.retentionSeconds = retentionSeconds;
     }
 
 
@@ -42,5 +42,5 @@ class FlightPolicyJpaEntity {
     long getLoadingWindowOpeningSeconds() { return loadingWindowOpeningSeconds; }
     long getLoadingWindowClosingSeconds() { return loadingWindowClosingSeconds; }
     long getActualTimeToleranceSeconds() { return actualTimeToleranceSeconds; }
-    int getFlightRetentionDays() { return flightRetentionDays; }
+    long getRetentionSeconds() { return retentionSeconds; }
 }

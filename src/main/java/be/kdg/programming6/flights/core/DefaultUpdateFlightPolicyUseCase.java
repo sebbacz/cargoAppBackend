@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // admin changes one or more policy thresholds without a new release
-// null command fields keep the current value
 @Service
 class DefaultUpdateFlightPolicyUseCase implements UpdateFlightPolicyUseCase {
 
@@ -30,7 +29,7 @@ class DefaultUpdateFlightPolicyUseCase implements UpdateFlightPolicyUseCase {
                 command.loadingWindowOpening() != null ? command.loadingWindowOpening() : current.loadingWindowOpening(),
                 command.loadingWindowClosing() != null ? command.loadingWindowClosing() : current.loadingWindowClosing(),
                 command.actualTimeTolerance() != null ? command.actualTimeTolerance() : current.actualTimeTolerance(),
-                command.flightRetentionDays() != null ? command.flightRetentionDays() : current.flightRetentionDays()
+                command.retention() != null ? command.retention() : current.retention()
         );
         flightPolicyUpdatePort.save(updated);
     }
