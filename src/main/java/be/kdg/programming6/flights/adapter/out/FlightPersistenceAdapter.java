@@ -2,138 +2,111 @@ package be.kdg.programming6.flights.adapter.out;
 
 import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
-import be.kdg.programming6.flights.domain.*;
+import be.kdg.programming6.common.events.DomainEvent;
+import be.kdg.programming6.common.events.FlightRemovedEvent;
+import be.kdg.programming6.flights.domain.Flight;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
+
+
 
 @Component
 @Order(1)
 class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
 
-    private final FlightJpaRepository flights;
+    private final FlightEventJpaRepository events;
+    private final JsonMapper jsonMapper;
 
-    FlightPersistenceAdapter(FlightJpaRepository flights) {
-        this.flights = flights;
+    FlightPersistenceAdapter(FlightEventJpaRepository events, JsonMapper jsonMapper) {
+        this.events = events;
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
     public Optional<Flight> findById(FlightId id) {
-        return flights.findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
-                id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code())
-                .map(this::toDomain);
+        List<FlightEventJpaEntity> history = events
+                .findByFlightNumberAndScheduledDepartureDateAndDepartureAirportOrderByPointInTimeAsc(
+                        id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code());
+        return history.isEmpty() ? Optional.empty() : Optional.of(replay(history));
     }
 
     @Override
     public boolean existsById(FlightId id) {
-        return flights.existsByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
-                id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code());
+        return events.existsByFlightNumberAndScheduledDepartureDateAndDepartureAirportAndType(
+                id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code(), FlightEventType.CREATED);
     }
 
     @Override
     public List<Flight> findAll() {
-        return flights.findAll().stream()
-                .map(this::toDomain)
-                .toList();
+        return replayPerFlight(events.findAllByOrderByPointInTimeAsc());
     }
 
     @Override
-    public List<Flight> findAllScheduledBefore(LocalDate cutoff) {
-        return flights.findByScheduledDepartureDateBefore(cutoff).stream()
-                .map(this::toDomain)
+    public List<FlightId> findIdsDepartingOnOrBefore(LocalDate date) {
+        return events.findByTypeAndScheduledDepartureDateLessThanEqual(FlightEventType.CREATED, date).stream()
+                .map(this::toFlightId)
                 .toList();
     }
 
+    // only the new events are inserted, the stored history never changes
+    // except for retention: a removed flight takes its whole history with it
     @Override
     public void update(Flight flight) {
-        FlightId fid = flight.id();
-        UUID existingId = flights
-                .findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
-                        fid.flightNumber(), fid.scheduledDepartureDate(), fid.departureAirport().code())
-                .map(FlightJpaEntity::getId)
-                .orElseGet(UUID::randomUUID);
-        flights.save(toJpaEntity(existingId, flight));
-    }
-
-    @Override
-    public void delete(FlightId id) {
-        flights.deleteByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
-                id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code());
-    }
-
-    private FlightJpaEntity toJpaEntity(UUID id, Flight flight) {
-        FlightId fid = flight.id();
-        FlightJpaEntity entity = new FlightJpaEntity(
-                id,
-                fid.flightNumber(),
-                fid.scheduledDepartureDate(),
-                fid.departureAirport().code(),
-                flight.std(),
-                flight.sta(),
-                flight.arrivalAirport().code(),
-                flight.aircraftRegistration(),
-                flight.state(),
-                flight.atd(),
-                flight.ata(),
-                flight.isLoadFinalised());
-        entity.setDelays(flight.allDelays().stream()
-                .map(d -> toDelayEntity(d, entity))
+        if (flight.getDomainEvents().stream().anyMatch(FlightRemovedEvent.class::isInstance)) {
+            FlightId id = flight.getId();
+            events.deleteByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
+                    id.flightNumber(), id.scheduledDepartureDate(), id.departureAirport().code());
+            return;
+        }
+        events.saveAll(flight.getDomainEvents().stream()
+                .map(event -> toJpaEntity(flight, event))
                 .toList());
-        return entity;
     }
 
-    private DelayJpaEntity toDelayEntity(Delay delay, FlightJpaEntity flight) {
-        return new DelayJpaEntity(
-                delay.id().value(),
-                flight,
-                delay.code().value(),
-                delay.minutes(),
-                delay.description(),
-                delay.type());
+    private List<Flight> replayPerFlight(List<FlightEventJpaEntity> allEvents) {
+        Map<FlightId, List<FlightEventJpaEntity>> historyPerFlight = new LinkedHashMap<>();
+        allEvents.forEach(entity ->
+                historyPerFlight.computeIfAbsent(toFlightId(entity), id -> new ArrayList<>()).add(entity));
+
+        return historyPerFlight.values().stream()
+                .map(this::replay)
+                .toList();
     }
 
-    private Flight toDomain(FlightJpaEntity entity) {
-        FlightId flightId = new FlightId(
-                entity.getFlightNumber(),
-                entity.getScheduledDepartureDate(),
+    private Flight replay(List<FlightEventJpaEntity> history) {
+        return Flight.replay(history.stream().map(this::toDomainEvent).toList());
+    }
+
+    private FlightId toFlightId(FlightEventJpaEntity entity) {
+        return new FlightId(entity.getFlightNumber(), entity.getScheduledDepartureDate(),
                 new AirportCode(entity.getDepartureAirport()));
-
-        List<Delay> departureDelays = entity.getDelays().stream()
-                .filter(d -> d.getType() == DelayType.DEPARTURE)
-                .map(this::toDelay)
-                .toList();
-
-        List<Delay> arrivalDelays = entity.getDelays().stream()
-                .filter(d -> d.getType() == DelayType.ARRIVAL)
-                .map(this::toDelay)
-                .toList();
-
-        return Flight.restore(
-                flightId,
-                entity.getStd(),
-                entity.getSta(),
-                new AirportCode(entity.getArrivalAirport()),
-                entity.getAircraftRegistration(),
-                entity.getState(),
-                departureDelays,
-                arrivalDelays,
-                entity.getAtd(),
-                entity.getAta(),
-                entity.isLoadFinalised());
     }
 
-    private Delay toDelay(DelayJpaEntity entity) {
-        return new Delay(
-                new DelayId(entity.getId()),
-                new DelayCode(entity.getCode()),
-                entity.getMinutes(),
-                entity.getDescription(),
-                entity.getType());
+    private DomainEvent toDomainEvent(FlightEventJpaEntity entity) {
+        FlightEventType type = entity.getType();
+        // every event still has its first shape; once one changes, an older version is upcast here instead
+        if (entity.getVersion() != type.version()) {
+            throw new IllegalStateException("No upcaster for " + type + " version " + entity.getVersion()
+                    + " to version " + type.version());
+        }
+        return jsonMapper.readValue(entity.getPayload(), type.eventClass());
+    }
+
+    private FlightEventJpaEntity toJpaEntity(Flight flight, DomainEvent event) {
+        FlightEventType type = FlightEventType.of(event);
+        FlightId id = flight.getId();
+        return new FlightEventJpaEntity(event.eventUUID(), id.flightNumber(), id.scheduledDepartureDate(),
+                id.departureAirport().code(), type, type.version(), event.eventPit(),
+                jsonMapper.writeValueAsString(event));
     }
 }

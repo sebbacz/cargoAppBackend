@@ -39,7 +39,8 @@ public class FlightPolicyController {
                         ? Duration.ofMinutes(request.loadingWindowClosingMinutes()) : null,
                 request.actualTimeToleranceMinutes() != null
                         ? Duration.ofMinutes(request.actualTimeToleranceMinutes()) : null,
-                request.flightRetentionDays()));
+                request.retentionDays() != null
+                        ? Duration.ofDays(request.retentionDays()) : null));
         return FlightPolicyResponse.from(flightPolicyQuery.flightPolicy());
     }
 }

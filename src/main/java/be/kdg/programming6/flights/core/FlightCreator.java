@@ -21,7 +21,7 @@ class FlightCreator {
 
     FlightCreator(FlightLoadPort flightLoadPort, List<FlightUpdatePort> flightUpdatePorts) {
         this.flightLoadPort = flightLoadPort;
-        this.flightUpdatePorts = flightUpdatePorts;
+        this.flightUpdatePorts = List.copyOf(flightUpdatePorts);
     }
 
     @Transactional

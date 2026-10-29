@@ -3,15 +3,14 @@ package be.kdg.programming6.cargo.port.in;
 import be.kdg.programming6.cargo.domain.UldCode;
 import be.kdg.programming6.cargo.domain.Weight;
 import be.kdg.programming6.common.AirportCode;
-import be.kdg.programming6.common.FlightId;
 
-import java.time.LocalDate;
 import java.util.Objects;
 
 
+// the feed only gives the day of the month, core resolves it to a date
 public record UldRecord(
         String flightNumber,
-        LocalDate scheduledDepartureDate,
+        int dayOfMonth,
         AirportCode departureAirport,
         UldCode uldCode,
         Weight weight,
@@ -19,14 +18,9 @@ public record UldRecord(
 ) {
     public UldRecord {
         Objects.requireNonNull(flightNumber);
-        Objects.requireNonNull(scheduledDepartureDate);
         Objects.requireNonNull(departureAirport);
         Objects.requireNonNull(uldCode);
         Objects.requireNonNull(weight);
         Objects.requireNonNull(destination);
-    }
-
-    public FlightId flightId() {
-        return new FlightId(flightNumber, scheduledDepartureDate, departureAirport);
     }
 }

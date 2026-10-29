@@ -4,6 +4,6 @@ public record FlightPolicyPatchRequest(
         Long loadingWindowOpeningMinutes,
         Long loadingWindowClosingMinutes,
         Long actualTimeToleranceMinutes,
-        Integer flightRetentionDays) {
+        Long retentionDays) {
 
 }

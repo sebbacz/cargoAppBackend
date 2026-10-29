@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 
-// an unknown flight has no open window, so cargo refuses the change
+
 @Service
 class DefaultLoadingWindowQuery implements LoadingWindowQuery {
 
@@ -30,7 +30,7 @@ class DefaultLoadingWindowQuery implements LoadingWindowQuery {
         return flightLoadPort.findById(flightId)
                 .map(flight -> {
                     FlightPolicy policy = flightPolicyLoadPort.get();
-                    LoadingWindow window = flight.computeLoadingWindow(
+                    LoadingWindow window = flight.calculateLoadingWindow(
                             policy.loadingWindowOpening(),
                             policy.loadingWindowClosing()
                     );

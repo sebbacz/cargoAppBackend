@@ -16,11 +16,11 @@ public record FloorPlanResponse(
 
     public static FloorPlanResponse from(FloorPlan plan) {
         return new FloorPlanResponse(
-                plan.aircraftType(),
-                plan.positions().stream().filter(Position::isNose).map(Position::code).toList(),
-                plan.rightSideOrder().stream().map(Position::code).toList(),
-                plan.leftSideOrder().stream().map(Position::code).toList(),
-                plan.positions().stream().filter(Position::isTail).map(Position::code).toList(),
-                plan.cargoDoorPosition().code());
+                plan.getAircraftType(),
+                plan.getPositions().stream().filter(Position::isNose).map(Position::code).toList(),
+                plan.getRightSideOrder().stream().map(Position::code).toList(),
+                plan.getLeftSideOrder().stream().map(Position::code).toList(),
+                plan.getPositions().stream().filter(Position::isTail).map(Position::code).toList(),
+                plan.getCargoDoorPosition().code());
     }
 }

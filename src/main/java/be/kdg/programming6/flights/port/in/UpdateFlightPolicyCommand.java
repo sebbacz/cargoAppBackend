@@ -7,7 +7,7 @@ public record UpdateFlightPolicyCommand(
         Duration loadingWindowOpening,
         Duration loadingWindowClosing,
         Duration actualTimeTolerance,
-        Integer flightRetentionDays
+        Duration retention
 ) {
     public UpdateFlightPolicyCommand {
         if (loadingWindowOpening != null && (loadingWindowOpening.isNegative() || loadingWindowOpening.isZero()))
@@ -16,7 +16,7 @@ public record UpdateFlightPolicyCommand(
             throw new IllegalArgumentException("Loading window closing must be positive");
         if (actualTimeTolerance != null && actualTimeTolerance.isNegative())
             throw new IllegalArgumentException("Actual time tolerance must not be negative");
-        if (flightRetentionDays != null && flightRetentionDays < 1)
-            throw new IllegalArgumentException("Flight retention must be at least 1 day");
+        if (retention != null && retention.toDays() < 1)
+            throw new IllegalArgumentException("Retention must be at least one day");
     }
 }

@@ -16,19 +16,19 @@ public class LateralBalanceCheck implements LoadCheck {
     public CheckResult check(FlightLoad load, FloorPlan floorPlan, AirportCode flightDestination, CargoPolicy policy) {
         // only LEFT/RIGHT side bookings contribute
         // SINGLE (nose/tail) positions are excluded
-        List<UldBooking> placed = load.placedBookings();
+        List<UldBooking> placed = load.getPlacedBookings();
 
         BigDecimal leftKg = placed.stream()
-                .filter(b -> b.position().side() == PositionSide.LEFT)
-                .map(b -> b.weight().inKilograms())
+                .filter(b -> b.getPosition().side() == PositionSide.LEFT)
+                .map(b -> b.getWeight().inKilograms())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal rightKg = placed.stream()
-                .filter(b -> b.position().side() == PositionSide.RIGHT)
-                .map(b -> b.weight().inKilograms())
+                .filter(b -> b.getPosition().side() == PositionSide.RIGHT)
+                .map(b -> b.getWeight().inKilograms())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        if (policy.isLateralImbalanceAcceptable(leftKg, rightKg)) {
+        if (policy.isBalanced(leftKg, rightKg)) {
             return CheckResult.pass(NAME, CheckKind.HARD);
         }
 

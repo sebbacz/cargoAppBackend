@@ -8,10 +8,10 @@ public record UldBookingResponse(String uldCode, BigDecimal weight, String unit,
 
     public static UldBookingResponse from(UldBooking booking) {
         return new UldBookingResponse(
-                booking.uldCode().code(),
-                booking.weight().value(),
-                booking.weight().unit().name(),
-                booking.destination().code(),
-                booking.hasPosition() ? booking.position().code() : null);
+                booking.getUldCode().code(),
+                booking.getWeight().value(),
+                booking.getWeight().unit().name(),
+                booking.getDestination().code(),
+                booking.hasPosition() ? booking.getPosition().code() : null);
     }
 }

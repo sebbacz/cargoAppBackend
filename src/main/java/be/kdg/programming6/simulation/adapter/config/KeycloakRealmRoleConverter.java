@@ -1,4 +1,4 @@
-package be.kdg.programming6.common;
+package be.kdg.programming6.simulation.adapter.config;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 
-public class KeycloakRealmRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
+class KeycloakRealmRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
     private static final String REALM_ACCESS = "realm_access";
     private static final String ROLES = "roles";

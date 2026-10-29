@@ -13,7 +13,7 @@ public class AllCargoLoadedCheck implements LoadCheck {
 
     @Override
     public CheckResult check(FlightLoad load, FloorPlan floorPlan, AirportCode flightDestination, CargoPolicy policy) {
-        List<UldBooking> unplaced = load.bookings().stream()
+        List<UldBooking> unplaced = load.getBookings().stream()
                 .filter(b -> !b.hasPosition())
                 .toList();
 
@@ -22,7 +22,7 @@ public class AllCargoLoadedCheck implements LoadCheck {
         }
 
         String codes = unplaced.stream()
-                .map(b -> b.uldCode().toString())
+                .map(b -> b.getUldCode().toString())
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("");
 

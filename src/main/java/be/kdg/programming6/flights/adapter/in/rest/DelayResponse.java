@@ -6,10 +6,10 @@ public record DelayResponse(String id, String type, String code, int minutes, St
 
     public static DelayResponse from(Delay delay) {
         return new DelayResponse(
-                delay.id().value().toString(),
-                delay.type().name(),
-                delay.code().value(),
-                delay.minutes(),
-                delay.description());
+                delay.getId().value().toString(),
+                delay.getType().name(),
+                delay.getCode().value(),
+                delay.getMinutes(),
+                delay.getDescription());
     }
 }

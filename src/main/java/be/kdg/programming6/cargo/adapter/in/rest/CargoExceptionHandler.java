@@ -42,7 +42,7 @@ class CargoExceptionHandler {
     ResponseEntity<Map<String, Object>> hardCheckFailed(HardCheckFailedException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("status", HttpStatus.CONFLICT.value(), "message", e.getMessage(),
-                        "report", CheckReportResponse.from(e.report())));
+                        "report", CheckReportResponse.from(e.getReport())));
     }
 
     // input the business does not accept (4example a bad date)

@@ -10,4 +10,8 @@ interface FlightLoadJpaRepository extends JpaRepository<FlightLoadJpaEntity, UUI
 
     Optional<FlightLoadJpaEntity> findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
             String flightNumber, LocalDate scheduledDepartureDate, String departureAirport);
+
+    // the bookings go with it
+    void deleteByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
+            String flightNumber, LocalDate scheduledDepartureDate, String departureAirport);
 }

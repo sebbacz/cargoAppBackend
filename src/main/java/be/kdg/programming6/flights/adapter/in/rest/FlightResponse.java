@@ -22,19 +22,19 @@ public record FlightResponse(
 
     public static FlightResponse from(Flight flight) {
         return new FlightResponse(
-                flight.id().flightNumber(),
-                flight.id().scheduledDepartureDate().toString(),
-                flight.id().departureAirport().code(),
-                flight.arrivalAirport().code(),
-                flight.aircraftRegistration(),
-                flight.state().name(),
-                flight.std().toString(),
-                flight.sta().toString(),
+                flight.getId().flightNumber(),
+                flight.getId().scheduledDepartureDate().toString(),
+                flight.getId().departureAirport().code(),
+                flight.getArrivalAirport().code(),
+                flight.getAircraftRegistration(),
+                flight.getState().name(),
+                flight.getStd().toString(),
+                flight.getSta().toString(),
                 flight.calculateETD().toString(),
                 flight.calculateETA().toString(),
-                flight.atd() != null ? flight.atd().toString() : null,
-                flight.ata() != null ? flight.ata().toString() : null,
+                flight.getAtd() != null ? flight.getAtd().toString() : null,
+                flight.getAta() != null ? flight.getAta().toString() : null,
                 flight.isLoadFinalised(),
-                flight.allDelays().stream().map(DelayResponse::from).toList());
+                flight.getAllDelays().stream().map(DelayResponse::from).toList());
     }
 }

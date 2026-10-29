@@ -1,6 +1,5 @@
 package be.kdg.programming6.flights.adapter.out;
 
-import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.flights.domain.Flight;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.context.ApplicationEventPublisher;
@@ -21,10 +20,5 @@ class FlightEventPublisherAdapter implements FlightUpdatePort {
     public void update(Flight flight) {
         flight.getDomainEvents().forEach(publisher::publishEvent);
         flight.clearDomainEvents();
-    }
-
-    @Override
-    public void delete(FlightId id) {
-
     }
 }
