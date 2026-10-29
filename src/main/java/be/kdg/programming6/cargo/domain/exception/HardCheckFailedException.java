@@ -11,7 +11,7 @@ public class HardCheckFailedException extends RuntimeException {
         this.report = report;
     }
 
-    public CheckReport report() {
+    public CheckReport getReport() {
         return report;
     }
 }

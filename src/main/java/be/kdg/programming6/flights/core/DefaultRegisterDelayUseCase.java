@@ -40,6 +40,6 @@ class DefaultRegisterDelayUseCase implements RegisterDelayUseCase {
             delay = flight.registerArrivalDelay(command.code(), command.minutes(), command.description());
         }
         flightUpdatePorts.forEach(port -> port.update(flight));
-        return delay.id();
+        return delay.getId();
     }
 }

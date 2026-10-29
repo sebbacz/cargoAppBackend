@@ -22,16 +22,12 @@ public class UldBooking {
         this.position = Objects.requireNonNull(position);
     }
 
-    public void clearPosition() {
-        this.position = null;
-    }
-
     public boolean hasPosition() {
         return position != null;
     }
 
-    public UldCode uldCode() { return uldCode; }
-    public Weight weight() { return weight; }
-    public AirportCode destination() { return destination; }
-    public Position position() { return position; }
+    public UldCode getUldCode() { return uldCode; }
+    public Weight getWeight() { return weight; }
+    public AirportCode getDestination() { return destination; }
+    public Position getPosition() { return position; }
 }

@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 
 
 
-// cargo, and crew scheduling whenever a flights estimated or actual times change.
+// cargo, and crew scheduling whenever a flights estimated or actual times change
 public class IataTelegram {
 
     private static final DateTimeFormatter DAY_FMT = DateTimeFormatter.ofPattern("dd");
@@ -37,7 +37,7 @@ public class IataTelegram {
 
     private static String build(FlightId flightId, String aircraftRegistration,
                                 AirportCode airport, String typeCode, OffsetDateTime time) {
-        // Line 2  scheduled departure day (not actual), because it identifies the flight, not the event.
+        // scheduled departure day (not actual), because it identifies the flight, not the event
         String line2 = "%s/%s.%s.%s".formatted(
                 flightId.flightNumber(),
                 DAY_FMT.format(flightId.scheduledDepartureDate()),

@@ -15,12 +15,12 @@ public record FlightLoadResponse(
 
     public static FlightLoadResponse from(FlightLoad load) {
         return new FlightLoadResponse(
-                load.flightId().flightNumber(),
-                load.flightId().scheduledDepartureDate().toString(),
-                load.flightId().departureAirport().code(),
-                load.flightDestination().code(),
+                load.getFlightId().flightNumber(),
+                load.getFlightId().scheduledDepartureDate().toString(),
+                load.getFlightId().departureAirport().code(),
+                load.getFlightDestination().code(),
                 load.isFinalised(),
-                load.bookings().stream().map(UldBookingResponse::from).toList(),
-                FloorPlanResponse.from(load.floorPlan()));
+                load.getBookings().stream().map(UldBookingResponse::from).toList(),
+                FloorPlanResponse.from(load.getFloorPlan()));
     }
 }
