@@ -1,6 +1,5 @@
 package be.kdg.programming6.simulation.adapter.config;
 
-import be.kdg.programming6.common.KeycloakRealmRoleConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
