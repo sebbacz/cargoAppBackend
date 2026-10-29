@@ -19,8 +19,4 @@ public record CheckReport(List<CheckResult> results) {
         return results.stream()
                 .anyMatch(r -> r.kind() == CheckKind.SOFT && !r.passed());
     }
-
-    public List<CheckResult> failures() {
-        return results.stream().filter(r -> !r.passed()).toList();
-    }
 }

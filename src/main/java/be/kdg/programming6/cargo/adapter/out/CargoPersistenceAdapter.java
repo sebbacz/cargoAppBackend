@@ -1,6 +1,7 @@
 package be.kdg.programming6.cargo.adapter.out;
 
 import be.kdg.programming6.cargo.domain.*;
+import be.kdg.programming6.cargo.port.out.CargoDeletePort;
 import be.kdg.programming6.cargo.port.out.CargoLoadPort;
 import be.kdg.programming6.cargo.port.out.CargoUpdatePort;
 import be.kdg.programming6.common.AirportCode;
@@ -14,7 +15,7 @@ import java.util.UUID;
 
 @Component
 @Order(1)
-class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
+class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort, CargoDeletePort {
 
     private final FlightLoadJpaRepository flightLoads;
 
@@ -35,7 +36,7 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
     // a flight has only one load, so saving again overwrites it instead of adding a second one
     @Override
     public void update(FlightLoad flightLoad) {
-        FlightId fid = flightLoad.flightId();
+        FlightId fid = flightLoad.getFlightId();
         UUID id = flightLoads.findByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
                         fid.flightNumber(), fid.scheduledDepartureDate(), fid.departureAirport().code())
                 .map(FlightLoadJpaEntity::getId)
@@ -43,18 +44,24 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
         flightLoads.save(toJpaEntity(id, flightLoad));
     }
 
+    @Override
+    public void deleteByFlightId(FlightId flightId) {
+        flightLoads.deleteByFlightNumberAndScheduledDepartureDateAndDepartureAirport(
+                flightId.flightNumber(), flightId.scheduledDepartureDate(), flightId.departureAirport().code());
+    }
+
     // stores the load with its bookings and whether it was declared final
     private FlightLoadJpaEntity toJpaEntity(UUID id, FlightLoad load) {
-        FlightId fid = load.flightId();
+        FlightId fid = load.getFlightId();
         FlightLoadJpaEntity entity = new FlightLoadJpaEntity(
                 id,
                 fid.flightNumber(),
                 fid.scheduledDepartureDate(),
                 fid.departureAirport().code(),
-                load.flightDestination().code(),
-                load.floorPlan().aircraftType(),
+                load.getFlightDestination().code(),
+                load.getFloorPlan().getAircraftType(),
                 load.isFinalised());
-        entity.setBookings(load.bookings().stream()
+        entity.setBookings(load.getBookings().stream()
                 .map(b -> toBookingEntity(b, entity))
                 .toList());
         return entity;
@@ -64,11 +71,11 @@ class CargoPersistenceAdapter implements CargoLoadPort, CargoUpdatePort {
     private UldBookingJpaEntity toBookingEntity(UldBooking booking, FlightLoadJpaEntity parent) {
         return new UldBookingJpaEntity(
                 parent,
-                booking.uldCode().code(),
-                booking.weight().value(),
-                booking.weight().unit().name(),
-                booking.destination().code(),
-                booking.hasPosition() ? booking.position().code() : null);
+                booking.getUldCode().code(),
+                booking.getWeight().value(),
+                booking.getWeight().unit().name(),
+                booking.getDestination().code(),
+                booking.hasPosition() ? booking.getPosition().code() : null);
     }
 
     // reads the load back on the only aircraft type the airline flies today

@@ -7,19 +7,15 @@ import be.kdg.programming6.cargo.domain.WeightUnit;
 import be.kdg.programming6.cargo.port.in.ProcessUldMessageUseCase;
 import be.kdg.programming6.cargo.port.in.UldRecord;
 import be.kdg.programming6.common.AirportCode;
-import be.kdg.programming6.common.IataDateResolver;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 
 @Component
 class UldRabbitListenerAdapter {
 
     private final ProcessUldMessageUseCase processUldMessageUseCase;
-    private final IataDateResolver iataDateResolver = new IataDateResolver();
 
     UldRabbitListenerAdapter(ProcessUldMessageUseCase processUldMessageUseCase) {
         this.processUldMessageUseCase = processUldMessageUseCase;
@@ -29,8 +25,7 @@ class UldRabbitListenerAdapter {
     void handleUldMessage(UldMessage message) {
         processUldMessageUseCase.process(new UldRecord(
                 message.flightNumber(),
-                // only  gives the day of the month, read the same way as in a telegram
-                iataDateResolver.resolveDate(message.dayOfMonth(), OffsetDateTime.now(ZoneOffset.UTC)),
+                message.dayOfMonth(),
                 new AirportCode(message.departureAirport()),
                 new UldCode(message.uldCode()),
                 new Weight(BigDecimal.valueOf(message.weightKg()), WeightUnit.KG),

@@ -37,9 +37,18 @@ public class Delay {
         this.description = description;
     }
 
-    public DelayId id() { return id; }
-    public DelayCode code() { return code; }
-    public int minutes() { return minutes; }
-    public String description() { return description; }
-    public DelayType type() { return type; }
+    public DelayId getId() {
+        return id;
+    }
+    public DelayCode getCode() {
+        return code; }
+    public int getMinutes() {
+        return minutes;
+    }
+    public String getDescription() {
+        return description;
+    }
+    public DelayType getType() {
+        return type;
+    }
 }

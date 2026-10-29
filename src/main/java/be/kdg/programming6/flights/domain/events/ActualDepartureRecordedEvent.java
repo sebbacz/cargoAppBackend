@@ -4,6 +4,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 public record ActualDepartureRecordedEvent(
@@ -15,6 +16,6 @@ public record ActualDepartureRecordedEvent(
 ) implements DomainEvent {
 
     public ActualDepartureRecordedEvent(FlightId flightId, String aircraftRegistration, OffsetDateTime atd) {
-        this(OffsetDateTime.now(), UUID.randomUUID(), flightId, aircraftRegistration, atd);
+        this(OffsetDateTime.now(ZoneOffset.UTC), UUID.randomUUID(), flightId, aircraftRegistration, atd);
     }
 }
