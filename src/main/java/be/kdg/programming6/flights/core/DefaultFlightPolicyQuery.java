@@ -6,8 +6,8 @@ import be.kdg.programming6.flights.port.out.FlightPolicyLoadPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// admin reads the current configurable thresholds
-// loading window offsets, actual-time tolerance, flight retention period
+// admin reads the current configurable limits
+// loading window offsets
 @Service
 class DefaultFlightPolicyQuery implements FlightPolicyQuery {
 

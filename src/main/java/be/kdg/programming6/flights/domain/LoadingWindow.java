@@ -14,8 +14,4 @@ public record LoadingWindow(OffsetDateTime opensAt, OffsetDateTime closesAt) {
     public boolean isOpen(OffsetDateTime now) {
         return !now.isBefore(opensAt) && now.isBefore(closesAt);
     }
-
-    public boolean isClosed(OffsetDateTime now) {
-        return !isOpen(now);
-    }
 }

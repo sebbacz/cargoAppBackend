@@ -25,7 +25,7 @@ class FlightPolicyPersistenceAdapter implements FlightPolicyLoadPort, FlightPoli
                         Duration.ofSeconds(e.getLoadingWindowOpeningSeconds()),
                         Duration.ofSeconds(e.getLoadingWindowClosingSeconds()),
                         Duration.ofSeconds(e.getActualTimeToleranceSeconds()),
-                        e.getFlightRetentionDays()))
+                        Duration.ofSeconds(e.getRetentionSeconds())))
                 .orElseGet(FlightPolicy::defaults);
     }
 
@@ -36,6 +36,6 @@ class FlightPolicyPersistenceAdapter implements FlightPolicyLoadPort, FlightPoli
                 policy.loadingWindowOpening().toSeconds(),
                 policy.loadingWindowClosing().toSeconds(),
                 policy.actualTimeTolerance().toSeconds(),
-                policy.flightRetentionDays()));
+                policy.retention().toSeconds()));
     }
 }

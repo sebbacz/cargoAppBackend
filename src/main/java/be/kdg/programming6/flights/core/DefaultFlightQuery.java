@@ -22,13 +22,6 @@ class DefaultFlightQuery implements FlightQuery {
         this.flightLoadPort = flightLoadPort;
     }
 
-    // overview of all scheduled flights
-    @Override
-    @Transactional(readOnly = true)
-    public List<Flight> listFlights() {
-        return flightLoadPort.findAll();
-    }
-
     // current state of one flight, unknown flights are an error
     @Override
     @Transactional(readOnly = true)

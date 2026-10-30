@@ -3,7 +3,7 @@ package be.kdg.programming6.cargo.domain;
 import java.util.Objects;
 import java.util.Set;
 
-// floor-plan position
+// flooplan position
 public record Position(String code) {
 
     private static final Set<String> SINGLE_POSITIONS = Set.of("A1", "A2", "B1", "X");
@@ -20,10 +20,6 @@ public record Position(String code) {
         if (code.endsWith("L")) return PositionSide.LEFT;
         if (code.endsWith("R")) return PositionSide.RIGHT;
         throw new IllegalStateException("Cannot determine side for position: " + code);
-    }
-
-    public boolean isExcludedFromLateralBalance() {
-        return SINGLE_POSITIONS.contains(code);
     }
 
     public boolean isNose() {

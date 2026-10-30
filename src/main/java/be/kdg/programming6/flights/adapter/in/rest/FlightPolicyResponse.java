@@ -6,13 +6,13 @@ public record FlightPolicyResponse(
         long loadingWindowOpeningMinutes,
         long loadingWindowClosingMinutes,
         long actualTimeToleranceMinutes,
-        int flightRetentionDays) {
+        long retentionDays) {
 
     public static FlightPolicyResponse from(FlightPolicy policy) {
         return new FlightPolicyResponse(
                 policy.loadingWindowOpening().toMinutes(),
                 policy.loadingWindowClosing().toMinutes(),
                 policy.actualTimeTolerance().toMinutes(),
-                policy.flightRetentionDays());
+                policy.retention().toDays());
     }
 }

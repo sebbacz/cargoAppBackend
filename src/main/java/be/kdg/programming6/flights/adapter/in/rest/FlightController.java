@@ -5,6 +5,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.flights.domain.DelayCode;
 import be.kdg.programming6.flights.domain.DelayId;
 import be.kdg.programming6.flights.domain.DelayType;
+import be.kdg.programming6.flights.domain.EntryWindow;
 import be.kdg.programming6.flights.port.in.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class FlightController {
 
     private final FlightQuery flightQuery;
+    private final FlightOverviewQuery flightOverviewQuery;
     private final RegisterDelayUseCase registerDelayUseCase;
     private final ChangeDelayUseCase changeDelayUseCase;
     private final RemoveDelayUseCase removeDelayUseCase;
@@ -29,12 +31,14 @@ public class FlightController {
 
     public FlightController(
             FlightQuery flightQuery,
+            FlightOverviewQuery flightOverviewQuery,
             RegisterDelayUseCase registerDelayUseCase,
             ChangeDelayUseCase changeDelayUseCase,
             RemoveDelayUseCase removeDelayUseCase,
             RecordActualDepartureUseCase recordActualDepartureUseCase,
             RecordActualArrivalUseCase recordActualArrivalUseCase) {
         this.flightQuery = flightQuery;
+        this.flightOverviewQuery = flightOverviewQuery;
         this.registerDelayUseCase = registerDelayUseCase;
         this.changeDelayUseCase = changeDelayUseCase;
         this.removeDelayUseCase = removeDelayUseCase;
@@ -42,11 +46,11 @@ public class FlightController {
         this.recordActualArrivalUseCase = recordActualArrivalUseCase;
     }
 
-    // returns all flights known to the system regardless of state
+    // returns all flights known to the system regardless of state, read from the flight overview projection
     @GetMapping
-    public List<FlightResponse> listFlights() {
-        return flightQuery.listFlights().stream()
-                .map(FlightResponse::from)
+    public List<FlightOverviewResponse> listFlights() {
+        return flightOverviewQuery.listFlights().stream()
+                .map(FlightOverviewResponse::from)
                 .toList();
     }
 
@@ -57,6 +61,19 @@ public class FlightController {
             @PathVariable LocalDate date,
             @PathVariable String departureAirport) {
         return FlightResponse.from(flightQuery.getFlight(flightId(flightNumber, date, departureAirport)));
+    }
+
+    // everything that happened to the flight, oldest first; from and to (dates, both included) limit the view
+    @GetMapping("/{flightNumber}/{date}/{departureAirport}/history")
+    public List<FlightEventResponse> getHistory(
+            @PathVariable String flightNumber,
+            @PathVariable LocalDate date,
+            @PathVariable String departureAirport,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        return flightQuery.getHistory(flightId(flightNumber, date, departureAirport), new EntryWindow(from, to)).stream()
+                .map(FlightEventResponse::from)
+                .toList();
     }
 
     // registers a new departure or arrival delay against a flight and returns the generated delay id
