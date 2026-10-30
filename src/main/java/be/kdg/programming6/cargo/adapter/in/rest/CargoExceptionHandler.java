@@ -21,20 +21,17 @@ import java.util.Map;
 @RestControllerAdvice(basePackageClasses = CargoExceptionHandler.class)
 class CargoExceptionHandler {
 
-    // the flight has no load yet, its schedule may not have been announced
+    // the flight has no load yet, or the uld is not booked on it
     @ExceptionHandler({FlightLoadNotFoundException.class, UldNotBookedException.class})
     ResponseEntity<Map<String, Object>> notFound(RuntimeException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("status", HttpStatus.NOT_FOUND.value(), "message", e.getMessage()));
+        return error(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-
-    //  soft warnings must be confirmed before the load can be declared final
+    // the load is not in a state that allows the change
     @ExceptionHandler({LoadingWindowClosedException.class, LoadAlreadyFinalisedException.class,
             UldAlreadyBookedException.class, SoftWarningsNotConfirmedException.class, PositionOccupiedException.class})
     ResponseEntity<Map<String, Object>> conflict(RuntimeException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("status", HttpStatus.CONFLICT.value(), "message", e.getMessage()));
+        return error(HttpStatus.CONFLICT, e.getMessage());
     }
 
     // a failed hard check blocks finalisation, so the load planner sees which check failed and why
@@ -45,21 +42,25 @@ class CargoExceptionHandler {
                         "report", CheckReportResponse.from(e.getReport())));
     }
 
-    // input the business does not accept (4example a bad date)
+    // invalid input, for exaple wrong  position or uld code
     @ExceptionHandler({IllegalArgumentException.class, DateTimeParseException.class})
     ResponseEntity<Map<String, Object>> badRequest(RuntimeException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
-    // submitted form broke a rule on arrival
+    // the json body could not be read
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Map<String, Object>> unreadable(HttpMessageNotReadableException e) {
         Throwable cause = e;
-        while (cause.getCause() != null) cause = cause.getCause();
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
         return error(HttpStatus.BAD_REQUEST, cause.getMessage());
     }
 
+    //exception without a message gets the status text
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", message != null ? message : status.getReasonPhrase()));
+        String text = message != null ? message : status.getReasonPhrase();
+        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", text));
     }
 }
