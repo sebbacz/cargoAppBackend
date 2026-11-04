@@ -1,12 +1,18 @@
 package be.kdg.programming6.cargo.domain;
 
+import be.kdg.programming6.cargo.domain.checks.AllCargoLoadedCheck;
+import be.kdg.programming6.cargo.domain.checks.LateralBalanceCheck;
 import be.kdg.programming6.cargo.domain.checks.LoadCheck;
+import be.kdg.programming6.cargo.domain.checks.OffloadingCheck;
 import be.kdg.programming6.cargo.domain.events.PositionAssignedEvent;
 import be.kdg.programming6.cargo.domain.events.UldBookedEvent;
 import be.kdg.programming6.cargo.domain.exception.HardCheckFailedException;
+import be.kdg.programming6.cargo.domain.exception.SoftWarningsNotConfirmedException;
 import be.kdg.programming6.cargo.domain.exception.LoadAlreadyFinalisedException;
 import be.kdg.programming6.cargo.domain.exception.LoadingWindowClosedException;
+import be.kdg.programming6.cargo.domain.exception.PositionOccupiedException;
 import be.kdg.programming6.cargo.domain.exception.UldAlreadyBookedException;
+import be.kdg.programming6.cargo.domain.exception.UldNotBookedException;
 import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
@@ -14,12 +20,15 @@ import be.kdg.programming6.common.events.LoadDeclaredFinalEvent;
 import be.kdg.programming6.common.events.PlacedUldInfo;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 
 public class FlightLoad {
+
+    // every load is held to the same safety rules
+    private static final List<LoadCheck> CHECKS =
+            List.of(new LateralBalanceCheck(), new OffloadingCheck(), new AllCargoLoadedCheck());
 
     private final List<DomainEvent> domainEvents = new ArrayList<>();
     private final FlightId flightId;
@@ -41,7 +50,7 @@ public class FlightLoad {
         return new FlightLoad(flightId, flightDestination, floorPlan);
     }
 
-    // reconstitutes a load from persisted state without triggering business rules or events
+    //restore a load
     public static FlightLoad restore(FlightId flightId, AirportCode flightDestination,
                                           FloorPlan floorPlan, List<UldBooking> bookings, boolean finalised) {
         FlightLoad load = new FlightLoad(flightId, flightDestination, floorPlan);
@@ -76,7 +85,7 @@ public class FlightLoad {
             throw new IllegalArgumentException("Position %s does not exist on this aircraft".formatted(position));
         }
         if (isPositionOccupied(position)) {
-            throw new IllegalArgumentException("Position %s is already occupied".formatted(position));
+            throw new PositionOccupiedException(position);
         }
         findBooking(code).assignPosition(position);
         domainEvents.add(new PositionAssignedEvent(flightId, code, position));
@@ -84,37 +93,36 @@ public class FlightLoad {
 
     //  load checks
 
-    // runs all load checks and returns the full report without changing any state
-    public CheckReport checkLoad(List<LoadCheck> checks, CargoPolicy policy) {
-        List<CheckResult> results = checks.stream()
+    // runs all load checks and returns the full report without changing state
+    public CheckReport checkLoad(CargoPolicy policy) {
+        List<CheckResult> results = CHECKS.stream()
                 .map(c -> c.check(this, floorPlan, flightDestination, policy))
                 .toList();
         return new CheckReport(results);
     }
 
     //  warnings require explicit confirmation before finalisation
-    // locks the load for departure; hard failures always block, soft warnings require explicit planner sign-off
-    public CheckReport declareFinal(List<LoadCheck> checks, CargoPolicy policy, boolean softWarningsConfirmed) {
+    // locks the load for departure
+    public CheckReport declareFinal(CargoPolicy policy, boolean softWarningsConfirmed) {
         requireNotFinalised();
 
-        CheckReport report = checkLoad(checks, policy);
+        CheckReport report = checkLoad(policy);
 
         if (!report.allHardChecksPassed()) {
             throw new HardCheckFailedException(report);
         }
         if (report.hasSoftWarnings() && !softWarningsConfirmed) {
-            throw new IllegalStateException(
-                "Soft check warnings must be confirmed by the load planner before finalisation");
+            throw new SoftWarningsNotConfirmedException();
         }
 
         this.finalised = true;
 
-        List<PlacedUldInfo> placedInfos = placedBookings().stream()
+        List<PlacedUldInfo> placedInfos = getPlacedBookings().stream()
                 .map(b -> new PlacedUldInfo(
-                        b.uldCode().code(),
-                        b.position().code(),
-                        b.weight().inKilograms(),
-                        b.destination()))
+                        b.getUldCode().code(),
+                        b.getPosition().code(),
+                        b.getWeight().inKilograms(),
+                        b.getDestination()))
                 .toList();
         domainEvents.add(new LoadDeclaredFinalEvent(flightId, placedInfos));
         return report;
@@ -122,37 +130,48 @@ public class FlightLoad {
 
     // helpers
 
-    // guard used by every mutating operation — a finalised load is immutable
+    // finalised load is immutable
     private void requireNotFinalised() {
         if (finalised) throw new LoadAlreadyFinalisedException();
     }
 
-    // a ULD code uniquely identifies a container; duplicates on the same flight are not allowed
+    // a ULD code uniquely identifies a container
+    // duplicates on the same flight are not allowed
     private boolean isAlreadyBooked(UldCode code) {
-        return bookings.stream().anyMatch(b -> b.uldCode().equals(code));
+        return bookings.stream().anyMatch(b -> b.getUldCode().equals(code));
     }
 
-    // two ULDs cannot share the same floor-plan position
+    // two ULDs cannot share the same fllor position
     private boolean isPositionOccupied(Position position) {
-        return bookings.stream().filter(UldBooking::hasPosition).anyMatch(b -> b.position().equals(position));
+        return bookings.stream().filter(UldBooking::hasPosition).anyMatch(b -> b.getPosition().equals(position));
     }
 
     // throws if the ULD was never booked — callers must book before they can place
     private UldBooking findBooking(UldCode code) {
         return bookings.stream()
-                .filter(b -> b.uldCode().equals(code))
+                .filter(b -> b.getUldCode().equals(code))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("ULD %s is not booked on this flight".formatted(code)));
+                .orElseThrow(() -> new UldNotBookedException(code));
     }
 
     //getters
 
-    public FlightId flightId() { return flightId; }
-    public AirportCode flightDestination() { return flightDestination; }
-    public FloorPlan floorPlan() { return floorPlan; }
-    public boolean isFinalised() { return finalised; }
-    public List<UldBooking> bookings() { return Collections.unmodifiableList(bookings); }
-    public List<UldBooking> placedBookings() {
+    public FlightId getFlightId() {
+        return flightId;
+    }
+    public AirportCode getFlightDestination() {
+        return flightDestination;
+    }
+    public FloorPlan getFloorPlan() {
+        return floorPlan;
+    }
+    public boolean isFinalised() {
+        return finalised;
+    }
+    public List<UldBooking> getBookings() {
+        return List.copyOf(bookings);
+    }
+    public List<UldBooking> getPlacedBookings() {
         return bookings.stream().filter(UldBooking::hasPosition).toList();
     }
 

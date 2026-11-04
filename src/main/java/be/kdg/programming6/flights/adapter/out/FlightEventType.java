@@ -45,6 +45,6 @@ enum FlightEventType {
         return Arrays.stream(values())
                 .filter(type -> type.eventClass.isInstance(event))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown flight event: " + event));
+                .orElseThrow(() -> new IllegalStateException("Unknown flight event: " + event));
     }
 }

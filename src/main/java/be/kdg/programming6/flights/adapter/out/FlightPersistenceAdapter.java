@@ -5,6 +5,7 @@ import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 import be.kdg.programming6.common.events.FlightRemovedEvent;
 import be.kdg.programming6.flights.domain.Flight;
+import be.kdg.programming6.flights.port.out.FlightHistoryPort;
 import be.kdg.programming6.flights.port.out.FlightLoadPort;
 import be.kdg.programming6.flights.port.out.FlightUpdatePort;
 import org.springframework.core.annotation.Order;
@@ -12,17 +13,14 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 
 
 @Component
 @Order(1)
-class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
+class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort, FlightHistoryPort {
 
     private final FlightEventJpaRepository events;
     private final JsonMapper jsonMapper;
@@ -47,8 +45,10 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
     }
 
     @Override
-    public List<Flight> findAll() {
-        return replayPerFlight(events.findAllByOrderByPointInTimeAsc());
+    public List<DomainEvent> loadAllEvents() {
+        return events.findAllByOrderByPointInTimeAsc().stream()
+                .map(this::toDomainEvent)
+                .toList();
     }
 
     @Override
@@ -73,16 +73,6 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
                 .toList());
     }
 
-    private List<Flight> replayPerFlight(List<FlightEventJpaEntity> allEvents) {
-        Map<FlightId, List<FlightEventJpaEntity>> historyPerFlight = new LinkedHashMap<>();
-        allEvents.forEach(entity ->
-                historyPerFlight.computeIfAbsent(toFlightId(entity), id -> new ArrayList<>()).add(entity));
-
-        return historyPerFlight.values().stream()
-                .map(this::replay)
-                .toList();
-    }
-
     private Flight replay(List<FlightEventJpaEntity> history) {
         return Flight.replay(history.stream().map(this::toDomainEvent).toList());
     }
@@ -94,7 +84,7 @@ class FlightPersistenceAdapter implements FlightLoadPort, FlightUpdatePort {
 
     private DomainEvent toDomainEvent(FlightEventJpaEntity entity) {
         FlightEventType type = entity.getType();
-        // every event still has its first shape; once one changes, an older version is upcast here instead
+        // every event still has its first shape so  once one changes, an older version is upcast here instead
         if (entity.getVersion() != type.version()) {
             throw new IllegalStateException("No upcaster for " + type + " version " + entity.getVersion()
                     + " to version " + type.version());

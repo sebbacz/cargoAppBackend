@@ -49,9 +49,6 @@ class UldBookingJpaEntity {
 
 
 
-    FlightLoadJpaEntity getFlightLoad() {
-        return flightLoad;
-    }
     String getUldCode() {
         return uldCode;
     }

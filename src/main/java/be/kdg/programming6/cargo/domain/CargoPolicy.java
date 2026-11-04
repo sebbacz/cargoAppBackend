@@ -8,24 +8,36 @@ public record CargoPolicy(
         BigDecimal maxLateralWeightDifferencePercent,
         CheckKind offloadingCheckKind
 ) {
+
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
+
+    // used when no policy row is stored yet, the values of the project description
     public static CargoPolicy defaults() {
         return new CargoPolicy(new BigDecimal("10.0"), CheckKind.HARD);
     }
 
-    public boolean isLateralImbalanceAcceptable(BigDecimal leftKg, BigDecimal rightKg) {
-        // both sides empty = balanced
-        // one side empty with the other loaded = always fails
-        if (leftKg.compareTo(BigDecimal.ZERO) == 0 && rightKg.compareTo(BigDecimal.ZERO) == 0) return true;
-        BigDecimal heavier = leftKg.max(rightKg);
-        BigDecimal lighter = leftKg.min(rightKg);
-        if (lighter.compareTo(BigDecimal.ZERO) == 0) return false;
-        BigDecimal pctDifference = heavier.subtract(lighter)
-                .divide(lighter, 10, RoundingMode.HALF_UP)
-                .multiply(new BigDecimal("100"));
-        return pctDifference.compareTo(maxLateralWeightDifferencePercent) <= 0;
-    }
+    // the heavier side may weigh at most the allowed percentage more than the lighter side
+    public boolean isBalanced(BigDecimal leftKg, BigDecimal rightKg) {
+        BigDecimal heavierSide = leftKg.max(rightKg);
+        BigDecimal lighterSide = leftKg.min(rightKg);
 
-    public boolean isOffloadingCheckHard() {
-        return offloadingCheckKind == CheckKind.HARD;
+        // nothing loaded yet
+        if (heavierSide.compareTo(BigDecimal.ZERO) == 0) {
+            return true;
+        }
+        // cargo on one side only
+        if (lighterSide.compareTo(BigDecimal.ZERO) == 0) {
+            return false;
+        }
+
+        // how many kg more the heavier side carries
+        BigDecimal difference = heavierSide.subtract(lighterSide);
+
+        //  difference as a percentage of the lighter side
+        //  and keep 10 decimals so a value just over the limit is not rounded down to it
+        BigDecimal differencePercent = difference.multiply(HUNDRED).divide(lighterSide, 10, RoundingMode.HALF_UP);
+
+        // exactly at the limit is still balanced
+        return differencePercent.compareTo(maxLateralWeightDifferencePercent) <= 0;
     }
 }

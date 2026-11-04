@@ -13,21 +13,26 @@ import java.util.Map;
 @RestControllerAdvice(basePackageClasses = SimulationExceptionHandler.class)
 class SimulationExceptionHandler {
 
-    // input  does not accept (for example a bad date)
+
+    // invalid input,4 exaple bad date
     @ExceptionHandler({IllegalArgumentException.class, DateTimeParseException.class})
     ResponseEntity<Map<String, Object>> badRequest(RuntimeException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
-    // submitted form broke a rule
+    // the json body could not be read
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Map<String, Object>> unreadable(HttpMessageNotReadableException e) {
         Throwable cause = e;
-        while (cause.getCause() != null) cause = cause.getCause();
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
         return error(HttpStatus.BAD_REQUEST, cause.getMessage());
     }
 
+    // exception without a message gets the status text
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", message != null ? message : status.getReasonPhrase()));
+        String text = message != null ? message : status.getReasonPhrase();
+        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", text));
     }
 }

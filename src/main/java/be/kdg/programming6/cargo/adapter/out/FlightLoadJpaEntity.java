@@ -71,9 +71,6 @@ class FlightLoadJpaEntity {
     String getFlightDestination() {
         return flightDestination;
     }
-    String getAircraftType() {
-        return aircraftType;
-    }
     boolean isFinalised() {
         return finalised;
     }

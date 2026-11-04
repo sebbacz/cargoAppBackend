@@ -25,28 +25,32 @@ class FlightsExceptionHandler {
         return error(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    // wrong state, load not final yet, or later than the tolerance without a delay
+    // wrong state, load not final yet
     @ExceptionHandler({InvalidFlightStateException.class, LoadNotFinalisedException.class,
             ActualTimeToleranceExceededException.class, ArrivalBeforeDepartureException.class})
     ResponseEntity<Map<String, Object>> conflict(RuntimeException e) {
         return error(HttpStatus.CONFLICT, e.getMessage());
     }
 
-    // input the business does not accept (for example a bad date)
+    // invalid input 4exaple a bad airport code or date in the url
     @ExceptionHandler({IllegalArgumentException.class, DateTimeParseException.class})
     ResponseEntity<Map<String, Object>> badRequest(RuntimeException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
-    // submitted form broke a rule on arrival, show the deepest cause
+    // the json body could not be read
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Map<String, Object>> unreadable(HttpMessageNotReadableException e) {
         Throwable cause = e;
-        while (cause.getCause() != null) cause = cause.getCause();
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
         return error(HttpStatus.BAD_REQUEST, cause.getMessage());
     }
 
+    // exception without a message gets the status text
     private static ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", message != null ? message : status.getReasonPhrase()));
+        String text = message != null ? message : status.getReasonPhrase();
+        return ResponseEntity.status(status).body(Map.of("status", status.value(), "message", text));
     }
 }
