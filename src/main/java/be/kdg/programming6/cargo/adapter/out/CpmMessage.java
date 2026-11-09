@@ -2,6 +2,7 @@ package be.kdg.programming6.cargo.adapter.out;
 
 import be.kdg.programming6.common.events.LoadDeclaredFinalEvent;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -16,15 +17,15 @@ record CpmMessage(
         String departureAirport,
         List<PlacedUld> placements
 ) {
-    record PlacedUld(String uldCode, String position, double weightKg, String destination) {}
+    record PlacedUld(String uldCode, String position, BigDecimal weightKg, String destination) {}
 
-    // the id and moment come from the event, so event keeps the same message id
+    // the id and moment come from the event, so a resend keeps the same message id
     static CpmMessage from(LoadDeclaredFinalEvent event) {
         List<PlacedUld> placements = event.placedUlds().stream()
                 .map(uld -> new PlacedUld(
                         uld.uldCode(),
                         uld.positionCode(),
-                        uld.weightKg().doubleValue(),
+                        uld.weightKg(),
                         uld.destination().code()))
                 .toList();
         return new CpmMessage(

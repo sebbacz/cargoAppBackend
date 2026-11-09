@@ -7,8 +7,6 @@ import java.time.ZoneOffset;
 // limits the view on the events of a flight
 public record EntryWindow(LocalDate from, LocalDate to) {
 
-    // no dates means no limit
-    private static final EntryWindow ALL = new EntryWindow(null, null);
 
     // half a window is a mistake in the request
     public EntryWindow {
@@ -18,11 +16,6 @@ public record EntryWindow(LocalDate from, LocalDate to) {
         if (from != null && to.isBefore(from)) {
             throw new IllegalArgumentException("An entry window cannot end before it starts");
         }
-    }
-
-    // the entire history of the flight
-    public static EntryWindow all() {
-        return ALL;
     }
 
     // from and to are only ever null together

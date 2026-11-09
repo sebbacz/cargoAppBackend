@@ -4,10 +4,15 @@ import be.kdg.programming6.common.AirportCode;
 import be.kdg.programming6.common.FlightId;
 import be.kdg.programming6.common.events.DomainEvent;
 import be.kdg.programming6.common.events.FlightCreatedEvent;
+import be.kdg.programming6.common.events.FlightRemovedEvent;
 import be.kdg.programming6.flights.domain.events.ActualArrivalRecordedEvent;
 import be.kdg.programming6.flights.domain.events.ActualDepartureRecordedEvent;
+import be.kdg.programming6.flights.domain.events.DelayChangedEvent;
+import be.kdg.programming6.flights.domain.events.DelayRegisteredEvent;
+import be.kdg.programming6.flights.domain.events.DelayRemovedEvent;
 import be.kdg.programming6.flights.domain.events.ETAChangedEvent;
 import be.kdg.programming6.flights.domain.events.ETDChangedEvent;
+import be.kdg.programming6.flights.domain.events.LoadFinalisedEvent;
 import be.kdg.programming6.flights.domain.exception.ActualTimeToleranceExceededException;
 import be.kdg.programming6.flights.domain.exception.ArrivalBeforeDepartureException;
 import be.kdg.programming6.flights.domain.exception.DelayNotFoundException;
@@ -16,16 +21,21 @@ import be.kdg.programming6.flights.domain.exception.LoadNotFinalisedException;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 // single flight on a single day moves SCHEDULED then DEPARTED then  LANDED
 // STD and STA are fixed at scheduling time and never change, even when delays push departure past midnight
+// very change is an event and replaying them rebuilds the flight
 public class Flight {
 
-    private final List<DomainEvent> domainEvents = new ArrayList<>();
+    //  events that are stored
+    private final List<DomainEvent> eventStore = new ArrayList<>();
+    // not stored or published yet
+    private final List<DomainEvent> uncommittedEvents = new ArrayList<>();
+
     private final FlightId id;
     private final OffsetDateTime std;
     private final OffsetDateTime sta;
@@ -56,55 +66,60 @@ public class Flight {
     public static Flight schedule(FlightId id, OffsetDateTime std, OffsetDateTime sta,
                                   AirportCode arrivalAirport, String aircraftRegistration) {
         Flight flight = new Flight(id, std, sta, arrivalAirport, aircraftRegistration);
-        flight.domainEvents.add(new FlightCreatedEvent(id, std, sta, arrivalAirport, aircraftRegistration));
+        flight.record(new FlightCreatedEvent(id, std, sta, arrivalAirport, aircraftRegistration));
         return flight;
     }
 
-    public static Flight restore(FlightId id, OffsetDateTime std, OffsetDateTime sta,
-                                      AirportCode arrivalAirport, String aircraftRegistration,
-                                      FlightState state, List<Delay> departureDelays, List<Delay> arrivalDelays,
-                                      OffsetDateTime atd, OffsetDateTime ata, boolean loadFinalised) {
-        Flight flight = new Flight(id, std, sta, arrivalAirport, aircraftRegistration);
-        flight.state = state;
-        flight.departureDelays.addAll(departureDelays);
-        flight.arrivalDelays.addAll(arrivalDelays);
-        flight.atd = atd;
-        flight.ata = ata;
-        flight.loadFinalised = loadFinalised;
+    // rebuilds a stored flight so the created event gives the fixed data, the others are applied in order
+    public static Flight replay(List<DomainEvent> history) {
+        if (history.isEmpty() || !(history.getFirst() instanceof FlightCreatedEvent created)) {
+            throw new IllegalStateException("flight history must start with its created event");
+        }
+        Flight flight = new Flight(created.flightId(), created.std(), created.sta(),
+                created.arrivalAirport(), created.aircraftRegistration());
+        history.forEach(event -> {
+            flight.apply(event);
+            flight.eventStore.add(event);
+        });
         return flight;
     }
 
     // delays
 
-    // departure delay shifts both ETD and ETA and re-announces to partners via MVT-ED + MVT-EA
+    // departure delay shifts both ETD and ETA and reannounces to partners via MVT-ED + MVT-EA
     public Delay registerDepartureDelay(DelayCode code, int minutes, String description) {
         requireState(FlightState.SCHEDULED, "register a departure delay");
-        Delay delay = new Delay(DelayId.generate(), code, minutes, description, DelayType.DEPARTURE);
-        departureDelays.add(delay);
+        DelayId delayId = DelayId.generate();
+        record(new DelayRegisteredEvent(id, delayId, DelayType.DEPARTURE, code, minutes, description));
         fireETDAndETAChanged();
-        return delay;
+        return findDelay(delayId);
     }
 
-    // arrival delay shifts only ETA and re-announces via MVT-EA and still allowed after departure
+    // arrival delay shifts only ETA and reannounces via MVT-EA and still allowed after departure
     public Delay registerArrivalDelay(DelayCode code, int minutes, String description) {
         if (state == FlightState.LANDED) {
             throw new InvalidFlightStateException("Cannot register an arrival delay after landing");
         }
-        Delay delay = new Delay(DelayId.generate(), code, minutes, description, DelayType.ARRIVAL);
-        arrivalDelays.add(delay);
-        domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
-        return delay;
+        DelayId delayId = DelayId.generate();
+        record(new DelayRegisteredEvent(id, delayId, DelayType.ARRIVAL, code, minutes, description));
+        record(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
+        return findDelay(delayId);
     }
 
-    // flight planner corrects minutes or description of an existing delay; partners are re-notified via MVT
+    // flight planner corrects minutes or description of an existing delay
     public void changeDelay(DelayId delayId, DelayCode code, int minutes, String description) {
         Delay delay = findDelay(delayId);
         requireMutableState(delay);
-        delay.change(code, minutes, description);
-        if (delay.type() == DelayType.DEPARTURE) {
+        int previousMinutes = delay.getMinutes();
+        record(new DelayChangedEvent(id, delayId, code, minutes, description));
+        // a new code or description leaves the estimates alone, so partners hear nothing
+        if (minutes == previousMinutes) {
+            return;
+        }
+        if (delay.getType() == DelayType.DEPARTURE) {
             fireETDAndETAChanged();
         } else {
-            domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
+            record(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
         }
     }
 
@@ -112,12 +127,11 @@ public class Flight {
     public void removeDelay(DelayId delayId) {
         Delay delay = findDelay(delayId);
         requireMutableState(delay);
-        if (delay.type() == DelayType.DEPARTURE) {
-            departureDelays.remove(delay);
+        record(new DelayRemovedEvent(id, delayId));
+        if (delay.getType() == DelayType.DEPARTURE) {
             fireETDAndETAChanged();
         } else {
-            arrivalDelays.remove(delay);
-            domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
+            record(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
         }
     }
 
@@ -128,43 +142,49 @@ public class Flight {
         requireState(FlightState.SCHEDULED, "record the actual departure");
         if (!loadFinalised) throw new LoadNotFinalisedException();
         validateActualTime(atd, calculateETD(), tolerance, "departure");
-        this.atd = atd;
-        this.state = FlightState.DEPARTED;
-        domainEvents.add(new ActualDepartureRecordedEvent(id, aircraftRegistration, atd));
+        // planners enter brussels time, telegrams and the event store are utc
+        record(new ActualDepartureRecordedEvent(id, aircraftRegistration, atd.withOffsetSameInstant(ZoneOffset.UTC)));
     }
 
     // ATA cannot exceed ETA by more than the configured toleranceso planner must register a delay first if it does
     public void recordActualArrival(OffsetDateTime ata, Duration tolerance) {
         requireState(FlightState.DEPARTED, "record the actual arrival");
-        if (ata.isBefore(this.atd)) {
+        if (!ata.isAfter(this.atd)) {
             throw new ArrivalBeforeDepartureException();
         }
         validateActualTime(ata, calculateETA(), tolerance, "arrival");
-        this.ata = ata;
-        this.state = FlightState.LANDED;
-        domainEvents.add(new ActualArrivalRecordedEvent(id, aircraftRegistration, arrivalAirport, ata));
+        record(new ActualArrivalRecordedEvent(id, aircraftRegistration, arrivalAirport, ata.withOffsetSameInstant(ZoneOffset.UTC)));
     }
 
-    // triggered by LoadDeclaredFinal from the cargo BC; unlocks departure recording
+    // finalised
     public void markLoadFinalised() {
+        // cargo's event can arrive twice, also after departure, so a repeat is ignored
+        if (loadFinalised) {
+            return;
+        }
         if (state != FlightState.SCHEDULED) {
             throw new InvalidFlightStateException("Load can only be finalised while the flight is scheduled");
         }
-        this.loadFinalised = true;
+        record(new LoadFinalisedEvent(id));
+    }
+
+    // retention: the flight and everything about it goes, whatever its state
+    public void remove() {
+        record(new FlightRemovedEvent(id));
     }
 
     // calculated vlauess
 
     // ETD = STD + cumulative departure delay minutes
     public OffsetDateTime calculateETD() {
-        int totalMinutes = departureDelays.stream().mapToInt(Delay::minutes).sum();
+        int totalMinutes = departureDelays.stream().mapToInt(Delay::getMinutes).sum();
         return std.plusMinutes(totalMinutes);
     }
 
     // ETA = STA + all departure and arrival delay minutes and departure delays propagate into ETA
     public OffsetDateTime calculateETA() {
-        int totalMinutes = departureDelays.stream().mapToInt(Delay::minutes).sum()
-                + arrivalDelays.stream().mapToInt(Delay::minutes).sum();
+        int totalMinutes = departureDelays.stream().mapToInt(Delay::getMinutes).sum()
+                + arrivalDelays.stream().mapToInt(Delay::getMinutes).sum();
         return sta.plusMinutes(totalMinutes);
     }
 
@@ -173,7 +193,54 @@ public class Flight {
         return new LoadingWindow(std.minus(openingOffset), calculateETD().minus(closingOffset));
     }
 
+    // events
+
+    // a new event changes the state right away and waits to be stored and published
+    private void record(DomainEvent event) {
+        apply(event);
+        uncommittedEvents.add(event);
+    }
+
+    // the only place where the state changes, used both for new events and for replaying stored ones
+    private void apply(DomainEvent event) {
+        switch (event) {
+            case FlightCreatedEvent created -> state = FlightState.SCHEDULED;
+            case DelayRegisteredEvent registered -> {
+                Delay delay = new Delay(registered.delayId(), registered.code(), registered.minutes(),
+                        registered.description(), registered.type());
+                delaysOf(delay.getType()).add(delay);
+            }
+            case DelayChangedEvent changed ->
+                    findDelay(changed.delayId()).change(changed.code(), changed.minutes(), changed.description());
+            case DelayRemovedEvent removed -> {
+                Delay delay = findDelay(removed.delayId());
+                delaysOf(delay.getType()).remove(delay);
+            }
+            case LoadFinalisedEvent finalised -> loadFinalised = true;
+            case ActualDepartureRecordedEvent departed -> {
+                atd = departed.atd();
+                state = FlightState.DEPARTED;
+            }
+            case ActualArrivalRecordedEvent arrived -> {
+                ata = arrived.ata();
+                state = FlightState.LANDED;
+            }
+            // announcements to partners only: ETD and ETA are calculated from the delays
+            case ETDChangedEvent etdChanged -> { }
+            case ETAChangedEvent etaChanged -> { }
+
+
+            // never stored: removing the flight deletes its history
+            case FlightRemovedEvent removed -> { }
+            default -> throw new IllegalStateException("Unknown flight event: " + event);
+        }
+    }
+
     // helpers
+
+    private List<Delay> delaysOf(DelayType type) {
+        return type == DelayType.DEPARTURE ? departureDelays : arrivalDelays;
+    }
 
     private void requireState(FlightState required, String action) {
         if (state != required) {
@@ -183,10 +250,10 @@ public class Flight {
     }
 
     private void requireMutableState(Delay delay) {
-        if (delay.type() == DelayType.DEPARTURE && state != FlightState.SCHEDULED) {
+        if (delay.getType() == DelayType.DEPARTURE && state != FlightState.SCHEDULED) {
             throw new InvalidFlightStateException("Departure delays cannot be changed after departure");
         }
-        if (delay.type() == DelayType.ARRIVAL && state == FlightState.LANDED) {
+        if (delay.getType() == DelayType.ARRIVAL && state == FlightState.LANDED) {
             throw new InvalidFlightStateException("Arrival delays cannot be changed after landing");
         }
     }
@@ -203,41 +270,47 @@ public class Flight {
     }
 
     private Delay findDelay(DelayId id) {
-        return allDelays().stream()
-                .filter(d -> d.id().equals(id))
+        return getAllDelays().stream()
+                .filter(d -> d.getId().equals(id))
                 .findFirst()
                 .orElseThrow(() -> new DelayNotFoundException(id));
     }
 
     private void fireETDAndETAChanged() {
-        domainEvents.add(new ETDChangedEvent(id, aircraftRegistration, calculateETD()));
-        domainEvents.add(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
+        record(new ETDChangedEvent(id, aircraftRegistration, calculateETD()));
+        record(new ETAChangedEvent(id, aircraftRegistration, arrivalAirport, calculateETA()));
     }
 
     // getters
 
-    public FlightId id() { return id; }
-    public FlightState state() { return state; }
-    public OffsetDateTime std() { return std; }
-    public OffsetDateTime sta() { return sta; }
-    public AirportCode arrivalAirport() { return arrivalAirport; }
-    public String aircraftRegistration() { return aircraftRegistration; }
-    public OffsetDateTime atd() { return atd; }
-    public OffsetDateTime ata() { return ata; }
+    public FlightId getId() { return id; }
+    public FlightState getState() { return state; }
+    public OffsetDateTime getStd() { return std; }
+    public OffsetDateTime getSta() { return sta; }
+    public AirportCode getArrivalAirport() { return arrivalAirport; }
+    public String getAircraftRegistration() { return aircraftRegistration; }
+    public OffsetDateTime getAtd() { return atd; }
+    public OffsetDateTime getAta() { return ata; }
     public boolean isLoadFinalised() { return loadFinalised; }
-    public List<Delay> departureDelays() { return Collections.unmodifiableList(departureDelays); }
-    public List<Delay> arrivalDelays() { return Collections.unmodifiableList(arrivalDelays); }
-    public List<Delay> allDelays() {
+    public List<Delay> getDepartureDelays() { return List.copyOf(departureDelays); }
+    public List<Delay> getArrivalDelays() { return List.copyOf(arrivalDelays); }
+    public List<Delay> getAllDelays() {
         List<Delay> all = new ArrayList<>(departureDelays);
         all.addAll(arrivalDelays);
-        return Collections.unmodifiableList(all);
+        return List.copyOf(all);
+    }
+
+    // the stored history that was replayed
+    public List<DomainEvent> getEventStore() {
+        return List.copyOf(eventStore);
     }
 
     public List<DomainEvent> getDomainEvents() {
-        return List.copyOf(domainEvents);
+        return List.copyOf(uncommittedEvents);
     }
 
     public void clearDomainEvents() {
-        domainEvents.clear();
+        eventStore.addAll(uncommittedEvents);
+        uncommittedEvents.clear();
     }
 }

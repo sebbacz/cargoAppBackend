@@ -20,10 +20,10 @@ class FlightsSecurityConfiguration {
     @Order(2)
     SecurityFilterChain flightsSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher("/api/flights/**", "/api/admin/flight-policy/**", "/api/admin/flight-overview/**")
+                .securityMatcher("/api/flights/**", "/api/admin/flight-policy/**")
                 .authorizeHttpRequests(requests -> requests
-                        // only the admin reads and changes the flight policy and rebuilds the flight overview
-                        .requestMatchers("/api/admin/flight-policy/**", "/api/admin/flight-overview/**").hasRole(ADMIN)
+                        // only the admin reads and changes the flight policy
+                        .requestMatchers("/api/admin/flight-policy/**").hasRole(ADMIN)
                         // everyone in operations may look at flights, delays and actual times are flight planning
                         .requestMatchers(HttpMethod.GET, "/api/flights/**").hasAnyRole(FLIGHT_PLANNER, LOAD_PLANNER, ADMIN)
                         .anyRequest().hasRole(FLIGHT_PLANNER))

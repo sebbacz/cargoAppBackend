@@ -17,7 +17,7 @@ class RetentionScheduler {
         this.removeExpiredFlightsUseCase = removeExpiredFlightsUseCase;
     }
 
-    // aviation runs on utc, so the day starts at midnight utc
+    // it runs on utc, so the day starts at midnight utc
     @Scheduled(cron = "0 0 0 * * *", zone = "UTC")
     void everyNight() {
         removeExpiredFlightsUseCase.removeExpiredFlights(new RemoveExpiredFlightsCommand(LocalDate.now(ZoneOffset.UTC)));

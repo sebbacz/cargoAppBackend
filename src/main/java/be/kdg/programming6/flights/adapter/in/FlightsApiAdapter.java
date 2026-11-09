@@ -5,7 +5,7 @@ import be.kdg.programming6.flights.FlightsApi;
 import be.kdg.programming6.flights.port.in.LoadingWindowQuery;
 import org.springframework.stereotype.Component;
 
-// flights owns the flight times and policy, so cargo asks here instead of keeping its own copy
+// flights owns the flight times and policy
 @Component
 class FlightsApiAdapter implements FlightsApi {
 
