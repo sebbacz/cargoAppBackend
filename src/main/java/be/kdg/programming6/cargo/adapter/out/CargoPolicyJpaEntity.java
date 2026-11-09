@@ -12,7 +12,7 @@ class CargoPolicyJpaEntity {
     @Id
     private int id;
 
-    @Column(nullable = false, precision = 5, scale = 2)
+
     private BigDecimal maxLateralWeightDifferencePercent;
 
     @Enumerated(EnumType.STRING)

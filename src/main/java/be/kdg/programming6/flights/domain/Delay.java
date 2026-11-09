@@ -4,7 +4,7 @@ import java.util.Objects;
 
 public class Delay {
 
-    // 12h max: beyond that the flight is rescheduled, not delayed
+    // 12h max so beyond that the flight is rescheduled, not delayed
     private static final int MIN_MINUTES = 1;
     private static final int MAX_MINUTES = 720;
 
@@ -20,7 +20,8 @@ public class Delay {
         applyChange(code, minutes, description);
     }
 
-    public void change(DelayCode code, int minutes, String description) {
+    // only the flight changes its delays, always through an event
+    void change(DelayCode code, int minutes, String description) {
         applyChange(code, minutes, description);
     }
 

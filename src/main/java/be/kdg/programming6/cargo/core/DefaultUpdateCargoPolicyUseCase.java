@@ -26,15 +26,20 @@ class DefaultUpdateCargoPolicyUseCase implements UpdateCargoPolicyUseCase {
     @Override
     @Transactional
     public void updateCargoPolicy(UpdateCargoPolicyCommand command) {
+
+        //   admin leaves out stay as they are
         CargoPolicy current = cargoPolicyLoadPort.getCargoPolicy();
         CargoPolicy updated = new CargoPolicy(
+                // how much heavier one side of the aircraft may be than the other
                 command.maxLateralWeightDifferencePercent() != null
                         ? command.maxLateralWeightDifferencePercent()
                         : current.maxLateralWeightDifferencePercent(),
+                // whether the offloading order blocks the load or only warns
                 command.offloadingConstraint() != null
                         ? command.offloadingConstraint()
                         : current.offloadingCheckKind()
         );
+
         cargoPolicyUpdatePort.save(updated);
     }
 }

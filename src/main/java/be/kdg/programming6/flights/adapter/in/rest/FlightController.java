@@ -30,8 +30,7 @@ public class FlightController {
 
 
     public FlightController(
-            FlightQuery flightQuery,
-            FlightOverviewQuery flightOverviewQuery,
+            FlightQuery flightQuery, FlightOverviewQuery flightOverviewQuery,
             RegisterDelayUseCase registerDelayUseCase,
             ChangeDelayUseCase changeDelayUseCase,
             RemoveDelayUseCase removeDelayUseCase,

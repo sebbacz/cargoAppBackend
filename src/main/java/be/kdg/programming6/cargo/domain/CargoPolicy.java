@@ -10,6 +10,14 @@ public record CargoPolicy(
 ) {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
+    public CargoPolicy {
+        // beyond 100% one side would carry more than twice the other
+        if (maxLateralWeightDifferencePercent == null || maxLateralWeightDifferencePercent.signum() < 0
+                || maxLateralWeightDifferencePercent.compareTo(HUNDRED) > 0)
+            throw new IllegalArgumentException("Max lateral weight difference must be between 0 and 100 percent");
+        if (offloadingCheckKind == null)
+            throw new IllegalArgumentException("Offloading check kind must not be null");
+    }
 
     // used when no policy row is stored yet, the values of the project description
     public static CargoPolicy defaults() {

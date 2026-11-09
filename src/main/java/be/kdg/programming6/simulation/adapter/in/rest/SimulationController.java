@@ -1,5 +1,6 @@
 package be.kdg.programming6.simulation.adapter.in.rest;
 
+import org.springframework.context.annotation.Profile;
 import be.kdg.programming6.simulation.domain.SsmRecord;
 import be.kdg.programming6.simulation.domain.UldRecord;
 import be.kdg.programming6.simulation.port.in.SimulateSsmUseCase;
@@ -13,6 +14,8 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+// disabled in production
+@Profile("!prod")
 @RestController
 @RequestMapping("/simulate")
 class SimulationController {

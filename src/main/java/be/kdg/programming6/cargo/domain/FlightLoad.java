@@ -63,10 +63,11 @@ public class FlightLoad {
 
     // registers a ULD on this flight and rejected if already booked or load is finalised
     public void bookUld(UldCode code, Weight weight, AirportCode destination) {
-        requireNotFinalised();
+        // a resent ULD is a duplicate first, also after final, so the feed ignores it instead of failing
         if (isAlreadyBooked(code)) {
             throw new UldAlreadyBookedException(code);
         }
+        requireNotFinalised();
         bookings.add(new UldBooking(code, weight, destination));
         domainEvents.add(new UldBookedEvent(flightId, code, weight, destination));
     }

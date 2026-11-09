@@ -18,7 +18,5 @@ public record Weight(BigDecimal value, WeightUnit unit) {
         return unit.toKilograms(value);
     }
 
-    public Weight toKilograms() {
-        return unit == WeightUnit.KG ? this : new Weight(inKilograms(), WeightUnit.KG);
-    }
+
 }

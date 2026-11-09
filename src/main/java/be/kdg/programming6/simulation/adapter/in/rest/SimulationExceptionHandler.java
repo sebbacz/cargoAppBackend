@@ -1,5 +1,6 @@
 package be.kdg.programming6.simulation.adapter.in.rest;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,6 +11,8 @@ import java.time.format.DateTimeParseException;
 import java.util.Map;
 
 
+// disabled in production
+@Profile("!prod")
 @RestControllerAdvice(basePackageClasses = SimulationExceptionHandler.class)
 class SimulationExceptionHandler {
 

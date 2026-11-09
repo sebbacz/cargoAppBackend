@@ -29,10 +29,12 @@ class DefaultProcessUldMessageUseCase implements ProcessUldMessageUseCase {
 
     @Override
     public void process(UldRecord record) {
+        // the feed only sends the day of the month, the full date is derived from today
         FlightId flightId = new FlightId(
                 record.flightNumber(),
                 iataDateResolver.dateOf(record.dayOfMonth(), OffsetDateTime.now(ZoneOffset.UTC)),
                 record.departureAirport());
+        // booked in its own transaction
         try {
             uldBooker.book(new BookUldCommand(
                     flightId,
@@ -41,6 +43,7 @@ class DefaultProcessUldMessageUseCase implements ProcessUldMessageUseCase {
                     record.destination()
             ));
         } catch (UldAlreadyBookedException e) {
+
             logger.warn("Duplicate ULD message ignored: {}", e.getMessage());
         }
     }
