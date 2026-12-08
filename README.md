@@ -66,8 +66,4 @@ Smaller things that cost more time than expected:
 
 ---
 
-## ❌ Unfinished / Planned Features
 
-- [ ] Controller and security tests for the cargo endpoints, so far I only did them for flights
-- [ ] Importing the Keycloak realm automatically. Right now you have to set it up by hand
-- [ ] The "later phases" from the assignment (autoload, day chart, more load checks, more aircraft types, ...), only if there's time and the coach agrees
